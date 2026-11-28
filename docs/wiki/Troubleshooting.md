@@ -1,4 +1,4 @@
-Written against v1.4.0.
+Written against `main`, before the first release.
 
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
