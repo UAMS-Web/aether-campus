@@ -35,3 +35,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the code in the host: every site would keep a copy of the same domain logic. Folding it into another Aether add-on: it would tie this domain's releases to an unrelated one. Waiting for legal's general decision before declaring any license: the sibling add-ons already ship MIT.
 
 **Companion.** `UAMS-Web/uams-statamic#1606`, `UAMS-Web/uams-statamic#1608` and `UAMS-Web/uams-statamic#261`.
+
+---
+
+## 2026-11-29: Facilities and parking move in with two published interfaces (UAMS-Web/aether-campus#5)
+
+**Decision.** The `facilities` blueprints are served from `resources/collection-blueprints/facilities` under the `collections.facilities` namespace, as `aether-clinical` does. The address and parking resolvers are published as `ResolvesFacilityAddress` and `ResolvesFacilityParking` and bound in the container, so a clinical location reads a facility through them and the add-on reads `clinical_locations` by handle only. The computeds register on `facilities` only. Two host helpers are copied in unchanged apart from their namespace: `ContentAncestorIds::forEntry` as `Support\AncestorIds`, and `ReverseEntryReferenceResolver`.
+
+**Why.** Handles stay unchanged so stored content keeps resolving. Interfaces keep the dependency one-way: the clinical add-on requires this one, not the reverse.
+
+**Rejected.** Namespaced-only blueprints (`aether-campus::<handle>`): the host's collection would not resolve them. Registering the `clinical_locations` computeds here: they move with the clinical add-on.
+
+**Companion.** `UAMS-Web/uams-statamic#1606`, `UAMS-Web/uams-statamic#1607` and `UAMS-Web/aether-clinical#7`. The copied resolver is temporary until a shared home exists.
