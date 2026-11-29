@@ -1,12 +1,13 @@
 {
-    "name": "uams-web/statamic-addon-template",
-    "description": "Starting point for UAMS Statamic add-ons. Replace this description when you start an add-on from it.",
+    "name": "uams-web/aether-campus",
+    "description": "Facilities, buildings and parking for Statamic, with address and parking resolvers.",
+    "license": "MIT",
     "keywords": [
         "statamic",
         "statamic-addon"
     ],
     "type": "statamic-addon",
-    "homepage": "https://github.com/UAMS-Web/statamic-addon-template",
+    "homepage": "https://github.com/UAMS-Web/aether-campus",
     "authors": [
         {
             "name": "UAMS Web Services"
@@ -17,27 +18,27 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/UAMS-Web/statamic-addon-template/issues",
-        "source": "https://github.com/UAMS-Web/statamic-addon-template"
+        "issues": "https://github.com/UAMS-Web/aether-campus/issues",
+        "source": "https://github.com/UAMS-Web/aether-campus"
     },
     "autoload": {
         "psr-4": {
-            "UAMSWeb\\AddonTemplate\\": "src/"
+            "UAMSWeb\\Aether\\Campus\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "UAMSWeb\\AddonTemplate\\Tests\\": "tests/"
+            "UAMSWeb\\Aether\\Campus\\Tests\\": "tests/"
         }
     },
     "extra": {
         "statamic": {
-            "name": "Addon Template",
-            "description": "Replace this description when you start an add-on from the template."
+            "name": "Aether Campus",
+            "description": "Facilities, buildings and parking, with address and parking resolvers."
         },
         "laravel": {
             "providers": [
-                "UAMSWeb\\AddonTemplate\\ServiceProvider"
+                "UAMSWeb\\Aether\\Campus\\ServiceProvider"
             ]
         },
         "composer-exit-on-patch-failure": true
@@ -64,6 +65,7 @@
         "orchestra/testbench": "^11.3",
         "pestphp/pest": "^5.3",
         "pestphp/pest-plugin-phpstan": "^5.2",
+        "phpstan/phpstan-mockery": "^2.0",
         "rector/rector": "^2.7",
         "uams-web/patches-orchestra-testbench-core": "^1.1.0",
         "uams-web/patches-pest-plugin-mutate": "^1.4.0"

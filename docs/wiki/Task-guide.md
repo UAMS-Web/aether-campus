@@ -1,4 +1,4 @@
-Written against v1.4.0.
+Written against `main`, before the first release.
 
 <The situation, in a sentence.>
 

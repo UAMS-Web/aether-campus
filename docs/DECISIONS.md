@@ -26,12 +26,24 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ---
 
-## 2026-10-14: Started from the add-on template (repository setup)
+## 2026-11-28: Facilities, buildings and parking are their own add-on (UAMS-Web/aether-campus#1)
 
-**Decision.** This repository started from `UAMS-Web/statamic-addon-template`. It carries no synced files (`.agents/`, `.claude/`, `.cursor/`) and no `LICENSE`, and `composer.json` has no `license` field.
+**Decision.** `uams-web/aether-campus` holds facilities, buildings and parking, with address and parking resolvers, under the namespace `UAMSWeb\Aether\Campus`. It started from `UAMS-Web/statamic-addon-template` and carries no synced files (`.agents/`, `.claude/`, `.cursor/` arrive through the sync) and is MIT licensed: a `LICENSE` file and `"license": "MIT"` in `composer.json`.
 
-**Why.** The shared rules and skills reach a repository by onboarding it to the sync in `UAMS-Web/uams-claude-skills`, not by copying a snapshot that goes stale. The license waits on the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
+**Why.** Places and their addresses and parking are a content domain that the sites share and that changes on its own schedule, so it is released and versioned apart from the host. The decision to extract it is recorded on `UAMS-Web/uams-statamic#1606` and `UAMS-Web/uams-statamic#1608`. The MIT license matches the other add-ons and goes ahead of UAMS legal's general decision in `UAMS-Web/uams-statamic#261`, on Josh's ruling of 2026-11-28.
 
-**Rejected.** Snapshotting the synced files into the template: every new add-on would begin with a stale copy that conflicts with its first sync pull request. Copying a license from an existing add-on: legal has not decided which license applies.
+**Rejected.** Leaving the code in the host: every site would keep a copy of the same domain logic. Folding it into another Aether add-on: it would tie this domain's releases to an unrelated one. Waiting for legal's general decision before declaring any license: the sibling add-ons already ship MIT.
 
-**Companion.** `UAMS-Web/uams-statamic#261`.
+**Companion.** `UAMS-Web/uams-statamic#1606`, `UAMS-Web/uams-statamic#1608` and `UAMS-Web/uams-statamic#261`.
+
+---
+
+## 2026-11-29: Facilities and parking move in with two published interfaces (UAMS-Web/aether-campus#5)
+
+**Decision.** The `facilities` blueprints are served from `resources/collection-blueprints/facilities` under the `collections.facilities` namespace, as `aether-clinical` does. The address and parking resolvers are published as `ResolvesFacilityAddress` and `ResolvesFacilityParking` and bound in the container, so a clinical location reads a facility through them and the add-on reads `clinical_locations` by handle only. The computeds register on `facilities` only. Two host helpers are copied in unchanged apart from their namespace: `ContentAncestorIds::forEntry` as `Support\AncestorIds`, and `ReverseEntryReferenceResolver`.
+
+**Why.** Handles stay unchanged so stored content keeps resolving. Interfaces keep the dependency one-way: the clinical add-on requires this one, not the reverse.
+
+**Rejected.** Namespaced-only blueprints (`aether-campus::<handle>`): the host's collection would not resolve them. Registering the `clinical_locations` computeds here: they move with the clinical add-on.
+
+**Companion.** `UAMS-Web/uams-statamic#1606`, `UAMS-Web/uams-statamic#1607` and `UAMS-Web/aether-clinical#7`. The copied resolver is temporary until a shared home exists.
