@@ -2,12 +2,21 @@
 
 Facilities, buildings and parking for UAMS Statamic sites, with address and parking resolvers. The add-on is part of the Aether ecosystem and lives under the `UAMSWeb\Aether\Campus` namespace.
 
-This repository is the skeleton: it boots as a Statamic add-on and holds no feature code yet. The code moves in from the host site in later tickets.
+## What it provides
+
+- The `facilities` collection's five blueprints (`building`, `building_complex`, `building_division`, `parking_division`, `parking_facility`), served as `collections.facilities.<blueprint>` with every handle unchanged.
+- Computed values on `facilities`: the resolved street address, the resolved parking values, and the reverse references (`areas_served_for_parking`, `contained_locations`).
+- Two interfaces for other add-ons, bound in the container:
+  - `UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress`: `resolveStreetAddress`, `resolveCity`, `resolveState` and `resolvePostalCode`, each taking an `Entry` and returning `?string`.
+  - `UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking`: `resolveParkingFacility` (`?Entry`), `resolveParkingFacilityName` (`?string`), `resolveParkingInstructions` and `resolveDirectionsFromParking` (`mixed`), and `resolveParkingFree` and `resolveParkingValidated` (`?bool`).
+
+The add-on reaches the `clinical_locations` collection by handle only and works without it.
 
 ## Requirements
 
 - PHP 8.4 or later
 - Statamic 6.35 or later
+- A host that carries the `statamic-blueprint-namespace-slash` patch from `uams-web/patches-statamic-cms`: without it, a collection that lists its blueprints from an added namespace fails with "Undefined array key 0".
 
 ## Installation
 
