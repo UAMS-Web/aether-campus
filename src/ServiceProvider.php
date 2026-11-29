@@ -4,7 +4,15 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Campus;
 
+use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedAddressComputedsRegistrar;
+use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedParkingComputedsRegistrar;
+use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesReverseReferenceComputedsRegistrar;
+use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress;
+use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking;
+use UAMSWeb\Aether\Campus\Services\FacilityInheritedAddressService;
+use UAMSWeb\Aether\Campus\Services\FacilityInheritedParkingService;
 
 /**
  * Service provider for the add-on.
@@ -35,10 +43,41 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Boot the add-on once Statamic has booted.
+     * The directory holding a collection's blueprints, read in place of the host's
+     * `resources/blueprints/collections/<collection>/`.
+     *
+     * Listing them needs the `statamic/cms` patch `statamic-blueprint-namespace-slash` in the host:
+     * unpatched, a collection listing its blueprints from an added namespace fails with
+     * "Undefined array key 0".
+     *
+     * @param  string  $collection  The collection handle.
+     */
+    public static function collectionBlueprintPath(string $collection): string
+    {
+        return \dirname(__DIR__)."/resources/collection-blueprints/{$collection}";
+    }
+
+    /**
+     * Bind the published interfaces to their implementations.
+     */
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->bind(ResolvesFacilityAddress::class, FacilityInheritedAddressService::class);
+        $this->app->bind(ResolvesFacilityParking::class, FacilityInheritedParkingService::class);
+    }
+
+    /**
+     * Boot the add-on once Statamic has booted: register the computed values on `facilities`.
      */
     public function bootAddon(): void
     {
-        // Register the add-on's behavior here
+        // Serve the facilities blueprints as the collection's own, with their handles unchanged
+        Blueprint::addNamespace('collections.facilities', self::collectionBlueprintPath('facilities'));
+
+        $this->app->make(FacilitiesInheritedAddressComputedsRegistrar::class)->register();
+        $this->app->make(FacilitiesInheritedParkingComputedsRegistrar::class)->register();
+        $this->app->make(FacilitiesReverseReferenceComputedsRegistrar::class)->register();
     }
 }
