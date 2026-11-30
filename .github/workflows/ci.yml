@@ -184,6 +184,10 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+
+      - name: Pin npm to the engines floor
+        run: npm install -g npm@^11.10.0
+
       - run: npm ci
       - run: npm run spell
 
