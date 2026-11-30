@@ -191,7 +191,7 @@ it('returns null free flag when the resolved entity value is not boolean', funct
     expect((new FacilityInheritedParkingService)->resolveParkingFree($location))->toBeNull();
 });
 
-it('returns null parking facility for an entry with an unkeyable id', function (): void {
+it('returns null parking facility for an entry whose id cannot be keyed', function (): void {
     // A non-scalar id cannot be tracked for cycles, so the walk stops immediately.
     $blueprint = Mockery::mock(Blueprint::class);
     $blueprint->shouldReceive('handle')->andReturn('building');
