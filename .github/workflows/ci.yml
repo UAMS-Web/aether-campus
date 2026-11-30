@@ -10,11 +10,13 @@ name: CI
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
 # the chain reaches this repository only when the tag here moves. Dependabot does not move it.
-# `mutate: false` because the template's `src/` holds no code a mutator changes: the chain's full
-# mutation pass on a push to `main` would create no mutants and fail by design (measured:
-# `composer mutate -- --min=100` prints "0 Mutations for 0 Files created", exit 1). An add-on whose
-# `src/` has code deletes that input. With the input false the chain's `Chain result` job treats
-# the skipped `mutate` job as success and still fails on any other skipped job.
+# `mutate: true` with `mutate-advisory: true`: the chain's `mutate` job runs over `src/`, which holds the provider,
+# services, computed registrars and contracts, and reports its own status, but a score does not fail `Chain result`
+# (it prints a warning in place of failing). Mutation is advisory because the local baseline has survivors and is slow:
+# `composer mutate` on `main` at c27ea6c did not finish within 1500 seconds, with 24 survivors among the first 144 mutants,
+# and a mutant that breaks the reference-cycle guard costs about 18 seconds in `FacilityInheritedParkingServiceTest`.
+# A file moves to gating (the input removed, with its survivors killed or annotated) as its coverage rises.
+# The decision is recorded in UAMS-Web/aether-campus#10.
 #
 # RUN_REMOTE_CI: budget kill-switch.
 # GitHub Actions minutes bill at the organization level, one pool shared by every UAMS-Web
@@ -72,7 +74,8 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
-      mutate: false
+      mutate: true
+      mutate-advisory: true
       mutate-paths: src
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
