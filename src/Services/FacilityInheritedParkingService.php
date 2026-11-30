@@ -138,10 +138,10 @@ final class FacilityInheritedParkingService implements ResolvesFacilityParking
         Entry $entry,
         array $seen
     ): ?Entry {
-        // Resolve a stable key, stopping on an unkeyable entry
+        // Resolve a stable key, stopping on an entry that cannot be keyed
         $key = $this->entryKey($entry);
 
-        // Stop on an unkeyable entry or a cycle back to a visited entry
+        // Stop on an entry that cannot be keyed or a cycle back to a visited entry
         if (
             $key === ''
             || isset($seen[$key])

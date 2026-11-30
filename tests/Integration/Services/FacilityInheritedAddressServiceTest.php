@@ -94,7 +94,7 @@ it('returns null when no ancestor carries a street address', function (): void {
         ->toBeNull();
 });
 
-it('returns null without error for an addressless entry that has no ancestors', function (): void {
+it('returns null without error for an entry with no address that has no ancestors', function (): void {
     $orphan = makeFacilityEntry('orphan', 'building_division', null, ['streetaddress' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('orphan')->andReturn($orphan);
@@ -120,7 +120,7 @@ it('returns null without walking when the entry has no usable id', function (): 
     $blueprint = Mockery::mock(Blueprint::class);
     $blueprint->shouldReceive('handle')->andReturn('building_division');
 
-    // An addressless entry whose id() is not a scalar cannot resolve ancestors.
+    // An entry with no address whose id() is not a scalar cannot resolve ancestors.
     $entry = Mockery::mock(Entry::class);
     $entry->shouldReceive('id')->andReturn(null);
     $entry->shouldReceive('blueprint')->andReturn($blueprint);

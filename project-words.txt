@@ -10,22 +10,73 @@
 # `phpcs` and `phpversion` are the tool and the PHP function the same ci-reusable.yml names (the phpcs job and
 # its inputs, the coverage steps), and `strtolower` is the PHP function inside the Pest mutator name
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
+# This repository's own words, each a name or domain term that cannot be reworded (american-english-prose, first category):
+# Composer and npm package names and vendors (cweagans, mitydigital, paratest, pestphp, shivammathur, vitest, flysystem, sitemapamic),
+# Statamic and Laravel vocabulary (stache, fieldtypes, computeds, testbench, microdata, uniqid), the UAMSWeb vendor and namespace (uamsweb, amsweb, uamswp),
+# schema.org type names and Wikidata or editor values in the blueprints (the *building, *complex, *facility, eventvenue, streetaddress,
+# globallocationnumber, orderedlist, unorderedlist, removeformat, multistorey, civicstructure family), PHP parser and Rector names (encapsed, nullsafe, vararg),
+# and identifiers in this repository's own code (narrowings in scanForAssertNarrowings, ungated in ungatedJobs, cloc, ploc, nparatest, videographer, shuffield).
+administrativebuilding
 ampcode
+amsweb
+civicstructure
+cloc
 cntrl
+commercialbuilding
+computeds
+cweagans
+educationalcomplex
+encapsed
+eventvenue
+fieldtypes
+flysystem
 frontmatter
+globallocationnumber
+governmentbuilding
+institutionalcomplex
 Larastan
 laravel
 Livewire
+medicalfacility
+microdata
+mitydigital
 multisite
+multistorey
+narrowings
+nparatest
+nullsafe
+officebuilding
+orderedlist
 Packagist
+paratest
 PCOV
+pestphp
 phpcs
 phpstan
 phpunit
 phpversion
+ploc
+publicbuilding
+removeformat
+retailbuilding
+schoolbuilding
+shivammathur
+shuffield
+sitemapamic
 sprintf
+stache
 Statamic
+streetaddress
 strtolower
+testbench
 UAMS
+uamsweb
+uamswp
+ungated
+uniqid
+unorderedlist
+vararg
+videographer
+vitest
 wcag
 worktrees
