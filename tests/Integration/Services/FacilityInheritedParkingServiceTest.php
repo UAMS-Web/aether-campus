@@ -149,7 +149,7 @@ it('terminates on a reference cycle in the parking chain', function (): void {
     // A broken cycle guard would walk a and b forever; failing after a few loads makes that an
     // immediate failure rather than a run that only ends when the mutation timeout fires.
     $loads = 0;
-    EntryFacade::shouldReceive('find')->andReturnUsing(function (string $id) use (&$loads, $a, $b) {
+    EntryFacade::shouldReceive('find')->andReturnUsing(function (string $id) use (&$loads, $a, $b): Entry&MockInterface {
         if (++$loads > 10) {
             throw new RuntimeException('The cycle guard did not stop the parking walk.');
         }
