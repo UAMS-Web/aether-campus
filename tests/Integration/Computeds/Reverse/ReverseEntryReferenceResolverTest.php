@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Facade;
+use Statamic\Contracts\Entries\EntryRepository;
 use Statamic\Facades\Blink;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
@@ -199,8 +201,7 @@ it('restricts to published pointing entries by default and includes drafts when 
     expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId)))
         ->toBe([REV_PREFIX.'published']);
 
-    Blink::flush();
-
+    // Same request, no flush: the draft-inclusive reverse must not reuse the published-only set.
     // Explicitly include drafts.
     expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId, publishedOnly: false)))
         ->toBe([REV_PREFIX.'draft', REV_PREFIX.'published']);
@@ -243,8 +244,15 @@ it('returns an empty set (and no query) for a null or empty target id', function
     // A not-yet-saved target has no id to be referenced by; must short-circuit.
     $resolver = app(ReverseEntryReferenceResolver::class);
 
+    Entry::shouldReceive('query')->never();
+
     expect($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, null)->all())->toBe([])
-        ->and($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, '')->all())->toBe([]);
+        ->and($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, '')->all())->toBe([])
+        ->and($resolver->resolveNested(REV_COLLECTION_A, REV_NESTED_PROBE_FIELD, '')->all())->toBe([]);
+
+    // Restore the real facade so the suite teardown can query entries.
+    app()->forgetInstance(EntryRepository::class);
+    Facade::clearResolvedInstance(EntryRepository::class);
 })->group('serial');
 
 it('resolveNested matches an id nested anywhere inside a group value, spanning roles', function (): void {
@@ -338,4 +346,65 @@ it('memoizes the reverse set per request (one Stache query for repeated reads)',
 
     expect(revSlugs($first))->toBe([REV_PREFIX.'memo'])
         ->and(revSlugs($second))->toBe([REV_PREFIX.'memo']);
+})->group('serial');
+
+it('excludes draft pointing entries from a nested reverse by default', function (): void {
+    $targetId = 'zz-nested-draft-target';
+
+    revMakeNestedEntry(REV_COLLECTION_A, 'nested-live', ['writer' => [$targetId]], published: true);
+    revMakeNestedEntry(REV_COLLECTION_A, 'nested-draft', ['writer' => [$targetId]], published: false);
+
+    $resolver = app(ReverseEntryReferenceResolver::class);
+
+    expect(revSlugs($resolver->resolveNested(REV_COLLECTION_A, REV_NESTED_PROBE_FIELD, $targetId)))
+        ->toBe([REV_PREFIX.'nested-live'])
+        ->and(revSlugs($resolver->resolveNested(REV_COLLECTION_A, REV_NESTED_PROBE_FIELD, $targetId, publishedOnly: false)))
+        ->toBe([REV_PREFIX.'nested-draft', REV_PREFIX.'nested-live']);
+})->group('serial');
+
+it('keeps nested reverses over different fields apart within one request', function (): void {
+    $targetId = 'zz-nested-fields-target';
+
+    revMakeNestedEntry(REV_COLLECTION_A, 'nested-field-hit', ['writer' => [$targetId]]);
+
+    $resolver = app(ReverseEntryReferenceResolver::class);
+
+    expect(revSlugs($resolver->resolveNested(REV_COLLECTION_A, REV_NESTED_PROBE_FIELD, $targetId)))
+        ->toBe([REV_PREFIX.'nested-field-hit'])
+        ->and(revSlugs($resolver->resolveNested(REV_COLLECTION_A, REV_SEGMENTS_PROBE_FIELD, $targetId)))
+        ->toBe([]);
+})->group('serial');
+
+it('does not let a shallow reverse over a look-alike field handle answer for a nested one', function (): void {
+    $targetId = 'zz-lookalike-target';
+
+    revMakeNestedEntry(REV_COLLECTION_A, 'nested-lookalike', ['writer' => [$targetId]]);
+
+    $resolver = app(ReverseEntryReferenceResolver::class);
+
+    // The shallow handle spells the nested key's tail, so only the key's shape keeps the two apart.
+    expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_NESTED_PROBE_FIELD.'nested:', $targetId)))
+        ->toBe([])
+        ->and(revSlugs($resolver->resolveNested(REV_COLLECTION_A, REV_NESTED_PROBE_FIELD, $targetId)))
+        ->toBe([REV_PREFIX.'nested-lookalike']);
+})->group('serial');
+
+it('ignores entries in collections outside the requested sources', function (): void {
+    $targetId = 'zz-source-scope-target';
+
+    revMakeEntry(REV_COLLECTION_A, 'in-scope', $targetId);
+    revMakeEntry(REV_COLLECTION_B, 'out-of-scope', $targetId);
+
+    expect(revSlugs(app(ReverseEntryReferenceResolver::class)->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId)))
+        ->toBe([REV_PREFIX.'in-scope']);
+})->group('serial');
+
+it('skips an entry that does not carry the pointer field at all', function (): void {
+    $targetId = 'zz-missing-field-target';
+
+    revMakeEntry(REV_COLLECTION_A, 'has-field', $targetId);
+    revMakeEntry(REV_COLLECTION_A, 'lacks-field', null);
+
+    expect(revSlugs(app(ReverseEntryReferenceResolver::class)->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId)))
+        ->toBe([REV_PREFIX.'has-field']);
 })->group('serial');

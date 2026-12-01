@@ -16,12 +16,10 @@ uses(MockeryPHPUnitIntegration::class);
  *
  * @covers AMSWEB\AETHER\CAMPUS\Services\Facilities\FacilityInheritedAddressService
  *
- * Mutation: 92.11% on UAMSWeb\Aether\Campus\Services\FacilityInheritedAddressService (38
- * mutants, --covered-only). The 3 survivors are equivalent: the continue-vs-break
- * after a non-resolving ancestor (AncestorIds only ever yields such an id
- * last, so nothing follows it to expose the difference), and the two empty-string
- * blueprint-handle fallbacks (a '' vs a non-empty handle both fail the
- * `=== 'parking_division'` toggle gate identically).
+ * Mutation: 100% on UAMSWeb\Aether\Campus\Services\FacilityInheritedAddressService (48
+ * mutants, without --covered-only). The continue-vs-break after a non-resolving ancestor and
+ * the two empty-string blueprint-handle fallbacks are equivalent and carry
+ * `@pest-mutate-ignore` annotations with their reasons in the source.
  *
  * @command  php artisan test --compact tests/Feature/Services/Facilities/FacilityInheritedAddressServiceTest.php
  */
@@ -272,6 +270,49 @@ it('ignores a blank city rather than returning whitespace', function (): void {
     EntryFacade::shouldReceive('findOrFail')->with('b1')->andReturn($building);
 
     expect((new FacilityInheritedAddressService)->resolveCity($building))->toBeNull();
+});
+
+it('returns a building entry own state', function (): void {
+    $building = makeFacilityEntry('b1', 'building', null, ['state' => 'AR']);
+
+    expect((new FacilityInheritedAddressService)->resolveState($building))->toBe('AR');
+});
+
+it('inherits the parent building state for a wing, which carries none', function (): void {
+    $building = makeFacilityEntry('bldg1', 'building', null, ['state' => 'AR']);
+    $wing = makeFacilityEntry('wing1', 'building_division', makePage('bldg1'), ['state' => null]);
+
+    EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
+    EntryFacade::shouldReceive('find')->with('bldg1')->andReturn($building);
+
+    expect((new FacilityInheritedAddressService)->resolveState($wing))->toBe('AR');
+});
+
+it('returns a building entry own postal code', function (): void {
+    $building = makeFacilityEntry('b1', 'building', null, ['zip' => '72205']);
+
+    expect((new FacilityInheritedAddressService)->resolvePostalCode($building))->toBe('72205');
+});
+
+it('inherits the parent building postal code for a wing, which carries none', function (): void {
+    $building = makeFacilityEntry('bldg1', 'building', null, ['zip' => '72205']);
+    $wing = makeFacilityEntry('wing1', 'building_division', makePage('bldg1'), ['zip' => null]);
+
+    EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
+    EntryFacade::shouldReceive('find')->with('bldg1')->andReturn($building);
+
+    expect((new FacilityInheritedAddressService)->resolvePostalCode($wing))->toBe('72205');
+});
+
+it('returns null for a state and a postal code that no ancestor provides', function (): void {
+    $wing = makeFacilityEntry('wing1', 'building_division', null, ['state' => null, 'zip' => '   ']);
+
+    EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
+
+    $service = new FacilityInheritedAddressService;
+
+    expect($service->resolveState($wing))->toBeNull()
+        ->and($service->resolvePostalCode($wing))->toBeNull();
 });
 
 /**

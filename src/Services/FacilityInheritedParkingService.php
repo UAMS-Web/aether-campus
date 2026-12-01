@@ -150,6 +150,8 @@ final class FacilityInheritedParkingService implements ResolvesFacilityParking
         }
 
         // Record this entry as visited for the remainder of the walk
+        // The set is only read with `isset()`, which is true for a `false` value as well, so the stored value is not observable.
+        // @pest-mutate-ignore: TrueToFalse
         $seen[$key] = true;
 
         // Dispatch by blueprint: parking entities are their own facility, building
@@ -320,6 +322,8 @@ final class FacilityInheritedParkingService implements ResolvesFacilityParking
         $found = EntryFacade::find($value);
 
         // Return the referenced entry or null when it cannot be loaded
+        // `EntryFacade::find()` is typed to return an entry or null, so a value that is neither cannot arrive (a mock of the facade raises a `TypeError` first); the check only narrows the type for static analysis.
+        // @pest-mutate-ignore: InstanceOfToTrue
         return $found instanceof Entry ? $found : null;
     }
 
@@ -353,6 +357,8 @@ final class FacilityInheritedParkingService implements ResolvesFacilityParking
         $parent = EntryFacade::find($parentId);
 
         // Return the parent entry or null when it cannot be loaded
+        // `EntryFacade::find()` is typed to return an entry or null, so a value that is neither cannot arrive (a mock of the facade raises a `TypeError` first); the check only narrows the type for static analysis.
+        // @pest-mutate-ignore: InstanceOfToTrue
         return $parent instanceof Entry ? $parent : null;
     }
 
@@ -381,10 +387,14 @@ final class FacilityInheritedParkingService implements ResolvesFacilityParking
 
         // Treat a missing or unexpected blueprint as no handle
         if (! $blueprint instanceof Blueprint) {
+            // The handle only feeds a `match` against non-empty constants, so an empty string and any other non-matching string both reach `default`.
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             return '';
         }
 
         // Return the blueprint handle or an empty string when unavailable
+        // The handle only feeds a `match` against non-empty constants, so an empty string and any other non-matching string both reach `default`.
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
         return $blueprint->handle() ?? '';
     }
 }

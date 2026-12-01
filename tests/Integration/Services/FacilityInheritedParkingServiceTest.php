@@ -17,13 +17,10 @@ uses(MockeryPHPUnitIntegration::class);
  *
  * @covers AMSWEB\AETHER\CAMPUS\Services\Facilities\FacilityInheritedParkingService
  *
- * Mutation: 93.26% on UAMSWeb\Aether\Campus\Services\FacilityInheritedParkingService (89
- * mutants, --covered-only). The 6 survivors are equivalent: the `isset`-keyed
- * seen-set whose `=> true` value is never read, the two `find()`-result instanceof
- * guards (EntryFacade::find only ever returns an Entry or null, both handled
- * identically), the `(string)` cast on already-string entry ids, and the two
- * blueprint-handle empty-string fallbacks (a '' vs a non-empty handle both fall to
- * the `match` default).
+ * Mutation: 100% on UAMSWeb\Aether\Campus\Services\FacilityInheritedParkingService (94
+ * mutants, without --covered-only). The `isset`-keyed seen-set value, the two `find()`-result
+ * instanceof guards and the two blueprint-handle empty-string fallbacks are equivalent and
+ * carry `@pest-mutate-ignore` annotations with their reasons in the source.
  *
  * @command  php artisan test --compact tests/Feature/Services/Facilities/FacilityInheritedParkingServiceTest.php
  */
@@ -149,8 +146,16 @@ it('terminates on a reference cycle in the parking chain', function (): void {
         'facility' => 'a',
     ]);
 
-    EntryFacade::shouldReceive('find')->with('a')->andReturn($a);
-    EntryFacade::shouldReceive('find')->with('b')->andReturn($b);
+    // A broken cycle guard would walk a and b forever; failing after a few loads makes that an
+    // immediate failure rather than a run that only ends when the mutation timeout fires.
+    $loads = 0;
+    EntryFacade::shouldReceive('find')->andReturnUsing(function (string $id) use (&$loads, $a, $b): Entry&MockInterface {
+        if (++$loads > 10) {
+            throw new RuntimeException('The cycle guard did not stop the parking walk.');
+        }
+
+        return $id === 'a' ? $a : $b;
+    });
 
     expect((new FacilityInheritedParkingService)->resolveParkingFacility($a))->toBeNull();
 });
@@ -404,6 +409,40 @@ it('returns a null parking facility name when no parking facility resolves (#317
     ]);
 
     expect((new FacilityInheritedParkingService)->resolveParkingFacilityName($location))->toBeNull();
+});
+
+it('takes the first id of an array-shaped parking facility reference', function (): void {
+    $first = makeParkingEntry('first', 'parking_facility', []);
+    $building = makeParkingEntry('b', 'building', [
+        'parking_query' => true,
+        'parking_facility' => ['first', 'second'],
+    ]);
+
+    EntryFacade::shouldReceive('find')->with('first')->once()->andReturn($first);
+
+    expect((new FacilityInheritedParkingService)->resolveParkingFacility($building))->toBe($first);
+});
+
+it('returns null for a building whose parking facility reference is an empty array', function (): void {
+    $building = makeParkingEntry('b', 'building', [
+        'parking_query' => true,
+        'parking_facility' => [],
+    ]);
+
+    EntryFacade::shouldReceive('find')->never();
+
+    expect((new FacilityInheritedParkingService)->resolveParkingFacility($building))->toBeNull();
+});
+
+it('keys an entry with an integer id without a type error', function (): void {
+    $blueprint = Mockery::mock(Blueprint::class);
+    $blueprint->shouldReceive('handle')->andReturn('parking_facility');
+    $entry = Mockery::mock(Entry::class);
+    $entry->shouldReceive('id')->andReturn(7);
+    $entry->shouldReceive('blueprint')->andReturn($blueprint);
+    $entry->shouldReceive('parent')->andReturn(null);
+
+    expect((new FacilityInheritedParkingService)->resolveParkingFacility($entry))->toBe($entry);
 });
 
 /**
