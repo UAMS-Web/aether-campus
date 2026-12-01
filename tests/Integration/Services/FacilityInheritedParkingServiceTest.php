@@ -146,8 +146,16 @@ it('terminates on a reference cycle in the parking chain', function (): void {
         'facility' => 'a',
     ]);
 
-    EntryFacade::shouldReceive('find')->with('a')->andReturn($a);
-    EntryFacade::shouldReceive('find')->with('b')->andReturn($b);
+    // A broken cycle guard would walk a and b forever; failing after a few loads makes that an
+    // immediate failure rather than a run that only ends when the mutation timeout fires.
+    $loads = 0;
+    EntryFacade::shouldReceive('find')->andReturnUsing(function (string $id) use (&$loads, $a, $b) {
+        if (++$loads > 10) {
+            throw new RuntimeException('The cycle guard did not stop the parking walk.');
+        }
+
+        return $id === 'a' ? $a : $b;
+    });
 
     expect((new FacilityInheritedParkingService)->resolveParkingFacility($a))->toBeNull();
 });
