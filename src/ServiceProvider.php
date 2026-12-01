@@ -62,6 +62,9 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function register(): void
     {
+        // Statamic's add-on provider defines no `register()` (statamic/cms 6.40.0, revision 34dd84d), so this reaches
+        // the empty Illuminate method and the call has no effect to observe; it stays so a later parent hook still runs.
+        // @pest-mutate-ignore: RemoveMethodCall
         parent::register();
 
         $this->app->bind(ResolvesFacilityAddress::class, FacilityInheritedAddressService::class);

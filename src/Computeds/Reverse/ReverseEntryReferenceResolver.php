@@ -149,11 +149,13 @@ class ReverseEntryReferenceResolver
 
         // Memoize the resolved set per distinct reverse for the request.
         $cacheKey = sprintf(
-            'reverse_entry_reference_%s_%s_%s_%d',
+            'reverse_entry_reference_%s_%s_%s_%s',
             implode('.', $collections),
             $keyDiscriminator,
             $targetId,
-            $publishedOnly ? 1 : 0
+            // Swapping the two labels keeps them distinct, so the key partitions the results the same way.
+            // @pest-mutate-ignore: TernaryNegated
+            $publishedOnly ? 'published' : 'all'
         );
 
         /** @var EntryCollection<int, Entry> $result */
@@ -188,6 +190,8 @@ class ReverseEntryReferenceResolver
         // a configured source can be absent in a minimal/isolated Stache (e.g. the
         // people-merge tests provision only `people`) — and a collection that does
         // not exist holds no reverse references, so skipping it is also correct.
+        // The keys are not read afterwards, so a list with gaps behaves like a list without.
+        // @pest-mutate-ignore: UnwrapArrayValues
         $collections = array_values(array_filter(
             $collections,
             fn (string $handle): bool => CollectionFacade::findByHandle($handle) !== null
@@ -208,6 +212,8 @@ class ReverseEntryReferenceResolver
         /** @var EntryCollection<int, Entry> $candidates */
         $candidates = $query->get();
 
+        // The query returns only entries; the check narrows `mixed` for static analysis.
+        // @pest-mutate-ignore: InstanceOfToTrue
         /** @var EntryCollection<int, Entry> $matches */
         $matches = $candidates
             ->filter(fn (mixed $entry): bool => $entry instanceof Entry
@@ -229,6 +235,8 @@ class ReverseEntryReferenceResolver
     ): array {
         $value = $entry->get($field);
 
+        // A missing field falls through to the filter below, which drops the null, so the early return changes nothing observable.
+        // @pest-mutate-ignore: RemoveEarlyReturn
         if ($value === null) {
             return [];
         }
@@ -237,6 +245,9 @@ class ReverseEntryReferenceResolver
         $ids = is_array($value) ? $value : [$value];
 
         // Keep only non-empty id strings (references are stored as string ids).
+        // The only reader compares each id with `in_array()` in strict mode against a non-empty string, so a dropped
+        // non-string or empty id never matches either way; the filter holds the `list<string>` contract.
+        // @pest-mutate-ignore: UnwrapArrayFilter, UnwrapArrayValues, BooleanAndToBooleanOr, EmptyStringToNotEmpty
         return array_values(array_filter(
             $ids,
             fn (mixed $id): bool => is_string($id) && $id !== ''
@@ -276,6 +287,8 @@ class ReverseEntryReferenceResolver
     private function collectReferencedIds(mixed $value): array
     {
         if (is_string($value)) {
+            // An empty string kept in the list never equals the non-empty target id, so the check only trims the list.
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             return $value !== '' ? [$value] : [];
         }
 

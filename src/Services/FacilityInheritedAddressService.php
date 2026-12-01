@@ -143,6 +143,9 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
             $ancestor = EntryFacade::find($ancestorId);
 
             // Skip ancestors that cannot be loaded as an entry
+            // AncestorIds ends its walk at the first id that does not load, so an id that fails here is always the last one
+            // and `break` would behave exactly like `continue`.
+            // @pest-mutate-ignore: ContinueToBreak
             if (! $ancestor instanceof Entry) {
                 continue;
             }
@@ -240,10 +243,14 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
 
         // Treat a missing or unexpected blueprint as no handle
         if (! $blueprint instanceof Blueprint) {
+            // The handle is only compared with a non-empty constant, so an empty string and any other non-matching string read the same.
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             return '';
         }
 
         // Return the blueprint handle or an empty string when unavailable
+        // The handle is only compared with a non-empty constant, so an empty string and any other non-matching string read the same.
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
         return $blueprint->handle() ?? '';
     }
 }

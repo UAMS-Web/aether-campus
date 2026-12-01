@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Statamic\Facades\Addon;
+use Statamic\Facades\Collection;
 use UAMSWeb\Aether\Campus\ServiceProvider;
 
 /**
@@ -22,4 +23,22 @@ it('publishes its config file under the tag the README names', function (): void
     // Expect the package config to publish to the app's config directory
     expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/aether-campus.php')])
         ->and(array_values($paths))->toBe([config_path('aether-campus.php')]);
+});
+
+it('registers every facilities computed value when the add-on boots', function (): void {
+    // Read the computed callbacks Statamic holds for the facilities collection
+    $handles = Collection::getComputedCallbacks('facilities')->keys()->sort()->values()->all();
+
+    // Expect the address, parking and reverse-reference computeds, each from its own registrar
+    expect($handles)->toBe([
+        'areas_served_for_parking',
+        'contained_locations',
+        'resolved_directions_from_parking',
+        'resolved_parking_facility',
+        'resolved_parking_facility_name',
+        'resolved_parking_free',
+        'resolved_parking_instructions',
+        'resolved_parking_validated',
+        'resolved_street_address',
+    ]);
 });
