@@ -1,17 +1,16 @@
-Replace this paragraph with what the add-on does and who it is for.
+Aether Campus keeps the places a UAMS site talks about: facilities, buildings and their parking. It adds the `facilities` collection's blueprints to a Statamic site, works out each facility's effective address and parking from the structure around it, and offers two interfaces so other add-ons can read those answers without knowing how they are found. It is written for site builders who author facilities and for developers who read them from another add-on.
 
-This wiki holds the documentation: a walkthrough, task guides by role, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-campus#readme) keeps an overview, the requirements and installation.
-
-The pages in this folder are skeletons, one per page shape the `github-wiki` skill describes. Copy each, fill it in, rename it for its subject, and keep Home, the sidebar and the footer listing the same pages under the same labels.
+This wiki holds the documentation: a walkthrough, guides by task, the reference and troubleshooting. The [README](https://github.com/UAMS-Web/aether-campus#readme) keeps the overview, the requirements and installation.
 
 ## Getting started
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-campus#installation): add the package to a Statamic install.
-- [Walkthrough](Walkthrough.md): a first use of the add-on, from nothing to a visible result.
+- [Walkthrough](Walkthrough.md): enter a building and a wing, and see the wing take its building's address.
 
 ## Guides
 
-- [Task guide](Task-guide.md): one task, the steps, and the reference it used.
+- [Giving a building parking](Giving-a-building-parking.md): link a building to a parking facility, and override what a wing inherits.
+- [Reading facility values from another add-on](Reading-facility-values-from-another-add-on.md): resolve an address or parking through the published interfaces.
 
 ## Troubleshooting
 
@@ -19,7 +18,9 @@ The pages in this folder are skeletons, one per page shape the `github-wiki` ski
 
 ## Reference
 
-- [Reference](Reference.md): every setting, tag, command or permission of one area.
+- [Computed values](Computed-values.md): every value the add-on computes on a facility.
+- [Blueprints](Blueprints.md): the five facility blueprints and the fields that drive inheritance.
+- [Interfaces](Interfaces.md): the two interfaces other add-ons read.
 
 ## Project
 
