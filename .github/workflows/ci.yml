@@ -11,8 +11,9 @@ name: CI
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
 # the chain reaches this repository only when the tag here moves. Dependabot does not move it.
 # `mutate: true` with `mutate-advisory: true`: the chain's `mutate` job runs over `src/`, which holds the provider,
-# services, computed registrars and contracts, and reports its own status, but a score does not fail `Chain result`
-# (it prints a warning in place of failing). Mutation is advisory because the local baseline has survivors and is slow:
+# services, computed registrars and contracts, and reports its own status, but a score fails neither `Chain result`
+# nor the call job (the chain runs the job with `continue-on-error` under `mutate-advisory`, from v0.19.2, so the `CI`
+# aggregate stays green; the failed shard's check and its annotation carry the score). Mutation is advisory because the local baseline has survivors and is slow:
 # `composer mutate` on `main` at c27ea6c did not finish within 1500 seconds, with 24 survivors among the first 144 mutants,
 # and a mutant that breaks the reference-cycle guard costs about 18 seconds in `FacilityInheritedParkingServiceTest`.
 # A file moves to gating (the input removed, with its survivors killed or annotated) as its coverage rises.
@@ -39,7 +40,7 @@ name: CI
 # THE `CI` AGGREGATE. The last job, `ci` (named `CI`), `needs:` the call and every plain job in
 # this file and fails unless each one succeeded, so a ruleset can require the one name `CI` instead
 # of every job's (UAMS-Web/uams-claude-skills#471). The call's own `Chain result` job needs every
-# job in the chain, so the call is `success` only when each of them succeeded. Adding, renaming or
+# job in the chain, so the call is `success` only when each of them succeeded, except the advisory `mutate` job, whose failure leaves the call `success`. Adding, renaming or
 # removing a plain job here means changing the `CI` job's `needs:` list in the same change: a job
 # left out of it is required by nothing. The chain's `aggregate-needs` job runs
 # `check-aggregate-needs.mjs`, which fails, naming the job, when the list and the jobs drift apart.
@@ -69,7 +70,7 @@ permissions:
 jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.18.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.19.2
     # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
     if: vars.RUN_REMOTE_CI != 'false'
     with:
