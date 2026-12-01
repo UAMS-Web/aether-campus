@@ -1,0 +1,46 @@
+Written against v0.1.0.
+
+The add-on registers computed values on the `facilities` collection. A computed value is read like a field, is never stored, and is worked out when the entry is read, so it follows whatever the entry and its structure hold at that moment. The two groups below differ in where they look: the address and parking values walk up the structure, and the reverse values search other entries.
+
+## Address
+
+| Handle | Returns | Effect |
+| --- | --- | --- |
+| `resolved_street_address` | `?string` | The street address of the entry, or of the nearest ancestor that provides one. |
+
+The street address is gated by blueprint. A `Building`, `Building Complex` or `Parking Facility` provides its own `streetaddress`. A `Parking Area` provides its own only while `streetaddress_query` is on, and otherwise inherits. A `Building Division` has no address fields and always inherits. A blank or whitespace-only value counts as not provided, and the value is `null` when no ancestor provides one.
+
+The city, state and ZIP code resolve the same way without the toggle, but they are not computed values: read them through [`resolveCity`, `resolveState` and `resolvePostalCode`](Interfaces.md).
+
+## Parking
+
+| Handle | Returns | Effect |
+| --- | --- | --- |
+| `resolved_parking_facility` | id or `null` | The id of the effective parking entity. |
+| `resolved_parking_facility_name` | `?string` | The effective parking entity's title, or `null` when it is blank. |
+| `resolved_parking_instructions` | `mixed` | The entry's own instructions when its inherit toggle is off, otherwise the parking entity's. |
+| `resolved_directions_from_parking` | `mixed` | The entry's own directions when its inherit toggle is off, otherwise the parking entity's. |
+| `resolved_parking_free` | `?bool` | The parking entity's `parking_free_query`, or `null` when no entity resolves or the stored value is not a boolean. |
+| `resolved_parking_validated` | `?bool` | The parking entity's `parking_validated_query`, with the same rule. |
+
+The effective parking entity is found by blueprint:
+
+- A `Parking Facility` and a `Parking Area` are their own parking entity.
+- A `Building` links one only while `parking_query` is on, through `parking_facility`.
+- A `Building Division` takes its parent building's parking entity, unless `parking_facility_inherit_query` is off, in which case it uses its own `parking_facility`.
+- A `Building Complex` has no parking and resolves to `null`.
+
+A reference cycle in the chain ends the walk with `null` instead of looping.
+
+An overridden instructions or directions value is returned even when no parking entity resolves, so gate their output on a non-null `resolved_parking_facility`.
+
+## Reverse references
+
+| Handle | Returns | Effect |
+| --- | --- | --- |
+| `areas_served_for_parking` | entries | Published `clinical_locations` and `facilities` entries whose `parking_facility` names this facility directly. |
+| `contained_locations` | entries | Published `clinical_locations` entries whose `facility` field names this facility. |
+
+`areas_served_for_parking` counts direct references only: an entry that merely inherits parking from another facility is not listed. Draft entries are left out of both. When the `clinical_locations` collection does not exist, `contained_locations` is empty.
+
+A computed value is registered on the whole `facilities` collection, so it exists on an entry of any blueprint, but it returns a useful answer only where the blueprint carries the fields it reads.

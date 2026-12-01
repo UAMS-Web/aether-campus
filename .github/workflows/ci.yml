@@ -11,7 +11,7 @@ name: CI
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
 # the chain reaches this repository only when the tag here moves. Dependabot does not move it.
 # `mutate: true` over `src/`, which holds the provider, services, computed registrars and contracts: the chain's `mutate`
-# job gates. A pull request and a push mutate the changed files, and the daily schedule mutates all of `src/`; the
+# job gates. A pull request and a push mutate the changed files, and the weekly schedule mutates all of `src/`; the
 # score must be 100%, with each survivor killed, deleted or annotated with `@pest-mutate-ignore` and its reason
 # (UAMS-Web/aether-campus#17). The first full run measured 293 mutants, 79.52% and 6 minutes 47 seconds on the runner
 # (scheduled run 46592628426, one shard); after #17 the local full run reads 100% over 262 mutants.
@@ -51,11 +51,11 @@ on:
     branches: [main]
   # Lets the workflow be run on demand against a branch.
   workflow_dispatch:
-  # Daily, on the default branch: an advisory published after a pull request merged shows up in
-  # `audit` below. A schedule runs the whole workflow, so every other job runs daily too, which
+  # Weekly, on Mondays, on the default branch: an advisory published after a pull request merged shows up in
+  # `audit` below. A schedule runs the whole workflow, so every other job runs weekly too, which
   # costs nothing on a public repository and catches an upstream change that breaks the build.
   schedule:
-    - cron: '17 6 * * *'
+    - cron: '17 6 * * 1'
 
 # A new push to a pull request cancels that pull request's stale run.
 concurrency:
@@ -110,7 +110,7 @@ jobs:
           tools: composer:v2
 
       # Reads `composer.lock`, so it needs no install. It fails on any advisory in a locked
-      # package, on a pull request and on the daily schedule. `--abandoned=ignore` leaves
+      # package, on a pull request and on the weekly schedule. `--abandoned=ignore` leaves
       # abandoned-package reports out: the command's default fails on them, and they are not
       # a security advisory.
       - run: composer audit --locked --abandoned=ignore

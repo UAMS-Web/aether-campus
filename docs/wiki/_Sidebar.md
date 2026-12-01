@@ -7,7 +7,8 @@
 
 **Guides**
 
-- [Task guide](Task-guide.md)
+- [Giving a building parking](Giving-a-building-parking.md)
+- [Reading facility values from another add-on](Reading-facility-values-from-another-add-on.md)
 
 **Troubleshooting**
 
@@ -15,7 +16,9 @@
 
 **Reference**
 
-- [Reference](Reference.md)
+- [Computed values](Computed-values.md)
+- [Blueprints](Blueprints.md)
+- [Interfaces](Interfaces.md)
 - [README](https://github.com/UAMS-Web/aether-campus#readme)
 
 **Project**
