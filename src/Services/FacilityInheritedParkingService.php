@@ -10,7 +10,6 @@ use Statamic\Fields\Blueprint;
 use Statamic\Structures\Page;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking;
 
-// temporary: forces the advisory mutation pass (aether-campus#20)
 /**
  * Resolves the effective (own-or-inherited) parking values for `facilities` and
  * `clinical_locations` entries at render time.
