@@ -1,4 +1,4 @@
-Written against v0.1.0.
+Written against v0.1.1.
 
 By the end of this page you will have a building with a street address and a wing inside it that shows the building's address without storing one of its own.
 
