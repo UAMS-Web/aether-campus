@@ -40,7 +40,7 @@ final class AncestorIds
 
         // Narrow to the concrete entry type so structure parent() is analyzable
         // The assertion only narrows the type for static analysis; production runs with assertions off, so no test can observe it.
-        // @pest-mutate-ignore: InstanceOfToTrue, RemoveFunctionCall
+        // @pest-mutate-ignore: InstanceOfToTrue, InstanceOfToFalse, RemoveFunctionCall
         \assert($resolvedEntry instanceof StatamicEntry);
 
         // Initialize the walk cursor on the concrete entry
@@ -78,7 +78,7 @@ final class AncestorIds
                     // Narrow the current entry id to a scalar for interpolation
                     $currentEntryId = $entry->id();
                     // The assertion only narrows the type for static analysis; production runs with assertions off, so no test can observe it.
-                    // @pest-mutate-ignore: IdenticalToNotIdentical, RemoveFunctionCall
+                    // @pest-mutate-ignore: IdenticalToNotIdentical, BooleanOrToBooleanAnd, RemoveFunctionCall
                     \assert(is_scalar($currentEntryId) || $currentEntryId === null);
 
                     Log::warning(
@@ -122,7 +122,7 @@ final class AncestorIds
             // Narrow the current entry id to a scalar for string conversion
             $currentEntryId = $entry->id();
             // The assertion only narrows the type for static analysis; production runs with assertions off, so no test can observe it.
-            // @pest-mutate-ignore: IdenticalToNotIdentical, RemoveFunctionCall
+            // @pest-mutate-ignore: IdenticalToNotIdentical, BooleanOrToBooleanAnd, RemoveFunctionCall
             \assert(is_scalar($currentEntryId) || $currentEntryId === null);
 
             // Convert the entry id to a string for map keys and comparisons
@@ -190,7 +190,7 @@ final class AncestorIds
 
             // Narrow the parent to the concrete entry type for the next iteration
             // The assertion only narrows the type for static analysis; production runs with assertions off, so no test can observe it.
-            // @pest-mutate-ignore: InstanceOfToTrue, RemoveFunctionCall
+            // @pest-mutate-ignore: InstanceOfToTrue, InstanceOfToFalse, RemoveFunctionCall
             \assert($nextEntry instanceof StatamicEntry);
 
             // Advance the cursor to the parent entry
