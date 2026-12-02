@@ -1,4 +1,4 @@
-Written against v0.1.1.
+Written against v0.1.2.
 
 Another add-on, such as a clinical locations add-on, needs a facility's address or parking without reimplementing the structure walk.
 
