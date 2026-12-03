@@ -73,13 +73,13 @@ tabs:
               localizable: false
           -
             handle: parking_free_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is parking at this facility free?'
               localizable: false
           -
             handle: parking_validated_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is the paid parking validated?'
               if:
@@ -102,7 +102,7 @@ tabs:
                 schema_object: 'equals empty'
           -
             handle: google_business_profile_cid_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Does this parking facility have a listing on Google Business Profiles?'
               clearable: true
@@ -119,7 +119,7 @@ tabs:
                 google_business_profile_cid_query: 'equals true'
           -
             handle: streetaddress
-            field: uamsweb_common_address.street_address
+            field: aether-shared::uamsweb_common_address.street_address
             config:
               display: 'Approximate Street Address'
               validate:
@@ -134,20 +134,20 @@ tabs:
               localizable: false
           -
             handle: state
-            field: uamsweb_common_address.state
+            field: aether-shared::uamsweb_common_address.state
             config:
               display: State
               validate:
                 - required
           -
             handle: zip
-            field: uamsweb_common_address.zip
+            field: aether-shared::uamsweb_common_address.zip
             config:
               validate:
                 - required
           -
             handle: regions
-            field: uamsweb_common_address.regions
+            field: aether-shared::uamsweb_common_address.regions
             config:
               display: 'Arkansas Region'
               max_items: 1
@@ -155,7 +155,7 @@ tabs:
                 - required
           -
             handle: map
-            field: uamsweb_common_address.map
+            field: aether-shared::uamsweb_common_address.map
             config:
               display: 'GPS Location of the Entrance to the Parking Facility'
               validate:
@@ -163,7 +163,7 @@ tabs:
                 - lat_lng
           -
             handle: parking_instructions
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: 'General Instructions for the Parking Facility'
               instructions: |-
@@ -182,7 +182,7 @@ tabs:
               localizable: false
           -
             handle: directions_from_parking
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: 'General Directions From the Parking Facility'
               instructions: 'Describe the path patients should take from this parking facility to the entrance or check-in area of the associated location(s). Locations and wings may override these directions for their specific entrance.'

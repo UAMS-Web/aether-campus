@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Campus\Tests;
 
+use Composer\InstalledVersions;
 use Illuminate\Foundation\Application;
+use Statamic\Facades\Fieldset;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Campus\ServiceProvider;
 
@@ -20,6 +22,25 @@ abstract class TestCase extends AddonTestCase
      * @var string Class name of this add-on's service provider.
      */
     protected string $addonServiceProvider = ServiceProvider::class;
+
+    /**
+     * Register the `aether-shared` fieldset namespace the blueprints reference.
+     *
+     * Statamic's test case builds its add-on manifest from the add-on under test
+     * alone, so `uams-web/aether-shared`, which a host's `AddonServiceProvider`
+     * would register under this namespace, is registered here from its install path.
+     */
+    #[\Override]
+    protected function setUp(): void
+    {
+        // Let Statamic's test case boot the application first
+        parent::setUp();
+
+        // Point the shared namespace at the installed package's fieldset folder
+        // (`fieldsets` is the directory name Statamic fixes, so it cannot be reworded)
+        // cspell:ignore fieldsets
+        Fieldset::addNamespace('aether-shared', InstalledVersions::getInstallPath('uams-web/aether-shared').'/resources/fieldsets');
+    }
 
     /**
      * Give each parallel worker its own license-check cache, after Statamic's

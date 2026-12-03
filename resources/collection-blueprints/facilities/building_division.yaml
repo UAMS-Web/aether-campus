@@ -94,7 +94,7 @@ tabs:
                 schema_object: 'equals empty'
           -
             handle: map
-            field: uamsweb_common_address.map
+            field: aether-shared::uamsweb_common_address.map
             config:
               display: 'GPS Location of the Main Facility Entrance'
               validate:
@@ -102,7 +102,7 @@ tabs:
                 - lat_lng
           -
             handle: parking_facility_inherit_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Inherit the parking facility from the parent building?'
               instructions: 'Leave this on to use the parent building''s parking. Turn it off to choose a different parking facility for this building division.'
@@ -126,14 +126,14 @@ tabs:
               localizable: false
           -
             handle: parking_instructions_inherit_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Inherit the parking instructions from the parent building?'
               default: true
               localizable: false
           -
             handle: parking_instructions
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: 'General Instructions for Parking'
               if:
@@ -146,14 +146,14 @@ tabs:
               localizable: false
           -
             handle: directions_from_parking_inherit_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Inherit the directions from parking from the parent building?'
               default: true
               localizable: false
           -
             handle: directions_from_parking
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: 'Directions From Parking'
               if:
