@@ -1,4 +1,4 @@
-Written against v0.1.2.
+Written against v0.2.0.
 
 The add-on serves five blueprints for the `facilities` collection, as `collections.facilities.<blueprint>`, with every handle unchanged so stored content keeps resolving. This page lists what each blueprint is for and the fields that decide how an address or parking value is inherited.
 
