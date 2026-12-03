@@ -74,13 +74,13 @@ tabs:
         fields:
           -
             handle: parking_free_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is parking in this area free?'
               localizable: false
           -
             handle: parking_validated_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Is the paid parking validated?'
               if:
@@ -103,14 +103,14 @@ tabs:
                 schema_object: 'equals empty'
           -
             handle: streetaddress_query
-            field: uamsweb_common.true_false
+            field: aether-shared::uamsweb_common.true_false
             config:
               display: 'Does this parking area have its own street address?'
               instructions: 'Leave this off to inherit the street address from the parent parking facility. Turn it on to give this parking area its own street address.'
               localizable: false
           -
             handle: streetaddress
-            field: uamsweb_common_address.street_address
+            field: aether-shared::uamsweb_common_address.street_address
             config:
               display: 'Street Address'
               if:
@@ -120,7 +120,7 @@ tabs:
                 - sometimes
           -
             handle: map
-            field: uamsweb_common_address.map
+            field: aether-shared::uamsweb_common_address.map
             config:
               display: 'GPS Location of the Entrance to the Parking Area'
               validate:
@@ -128,7 +128,7 @@ tabs:
                 - lat_lng
           -
             handle: parking_instructions
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: 'General Instructions for the Parking Area'
               instructions: 'Describe how to find and use this parking area within its parent parking facility (e.g., which level or section to use, or any patient drop-off details).'
@@ -140,7 +140,7 @@ tabs:
               localizable: false
           -
             handle: directions_from_parking
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: 'General Directions From the Parking Area'
               instructions: 'Describe the path patients should take from this parking area to the entrance or check-in area of the associated location(s). Locations and wings may override these directions for their specific entrance.'
