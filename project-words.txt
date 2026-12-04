@@ -27,6 +27,7 @@ computeds
 cweagans
 educationalcomplex
 encapsed
+esac
 eventvenue
 fatals
 fieldtypes
@@ -34,7 +35,11 @@ flysystem
 frontmatter
 globallocationnumber
 governmentbuilding
+gsub
+inrun
+inscore
 institutionalcomplex
+intests
 Larastan
 laravel
 Livewire
@@ -50,7 +55,9 @@ officebuilding
 orderedlist
 Packagist
 paratest
+PATHEXT
 PCOV
+perfile
 pestphp
 phpcs
 phpstan
