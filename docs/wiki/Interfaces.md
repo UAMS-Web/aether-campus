@@ -1,5 +1,3 @@
-Written against v0.2.2.
-
 Two interfaces let another add-on read a facility's resolved address and parking without reaching into this add-on's services. Both are bound in the container, so a class asks for the interface and receives the implementation. The dependency runs one way: the other add-on requires this one, never the reverse.
 
 ## ResolvesFacilityAddress

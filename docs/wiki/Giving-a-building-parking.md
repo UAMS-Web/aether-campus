@@ -1,5 +1,3 @@
-Written against v0.2.2.
-
 A building should show where visitors park, and one of its wings should show different instructions from the rest of the building.
 
 ## Steps

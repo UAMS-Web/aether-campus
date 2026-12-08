@@ -1,5 +1,3 @@
-Written against v0.2.2.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
 - [The facilities collection fails with "Undefined array key 0"](#the-facilities-collection-fails-with-undefined-array-key-0)
