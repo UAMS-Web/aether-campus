@@ -1,4 +1,4 @@
-Written against v0.2.1.
+Written against v0.2.2.
 
 The add-on registers computed values on the `facilities` collection. A computed value is read like a field, is never stored, and is worked out when the entry is read, so it follows whatever the entry and its structure hold at that moment. The two groups below differ in where they look: the address and parking values walk up the structure, and the reverse values search other entries.
 
