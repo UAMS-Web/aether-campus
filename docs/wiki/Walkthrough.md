@@ -1,5 +1,3 @@
-Written against v0.2.2.
-
 By the end of this page you will have a building with a street address and a wing inside it that shows the building's address without storing one of its own.
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-campus#installation)) in a Statamic site that has a `facilities` collection and the host patch the README names.
