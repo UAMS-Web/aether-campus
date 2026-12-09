@@ -212,7 +212,7 @@ tabs:
               localizable: false
           -
             handle: globallocationnumber
-            field: uamsweb_common_identifiers.globallocationnumber
+            field: aether-campus::uamsweb_common_identifiers.globallocationnumber
             config:
               display: 'Global Location Number of the Parking Facility'
               if:
