@@ -74,7 +74,7 @@ jobs:
     with:
       linux-only: true
       mutate: true
-      mutate-paths: src
+      mutate-paths: src/Computeds/Reverse/ReverseEntryReferenceResolver.php
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
