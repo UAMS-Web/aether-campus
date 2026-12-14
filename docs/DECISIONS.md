@@ -47,3 +47,19 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Namespaced-only blueprints (`aether-campus::<handle>`): the host's collection would not resolve them. Registering the `clinical_locations` computeds here: they move with the clinical add-on.
 
 **Companion.** `UAMS-Web/uams-statamic#1606`, `UAMS-Web/uams-statamic#1607` and `UAMS-Web/aether-clinical#7`. The copied resolver is temporary until a shared home exists.
+
+---
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (UAMS-Web/aether-campus#103)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, as every UAMS-Web repository does.
+
+**Why.** `uams-web/patches-statamic-cms` pins an exact 6.43 release and the version in use is on that line or later, so the older releases the constraint allowed were not tested.
+
+---
+
+## 2026-12-14: Guard scripts run from the synced skill copies (UAMS-Web/aether-campus#98)
+
+**Decision.** `composer`, the pre-commit hook and `ci.yml` run the guards under `.claude/skills/`. Three scripts stay in `scripts/`: `setup-git-hooks.php` and `spell.mjs`, which are templates their skills say to copy into the repository, and `check-parallel-safe-tests.php`, which no skill ships.
+
+**Why.** The local copies had drifted from the ones CI runs, so the two gates could disagree.
