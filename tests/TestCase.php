@@ -62,7 +62,7 @@ abstract class TestCase extends AddonTestCase
         // Point Statamic's add-on manifest at this worker's file, if any
         $manifest = self::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null);
         if ($manifest !== null) {
-            $_SERVER['STATAMIC_ADDONS_CACHE'] = $manifest;
+            $_SERVER['STATAMIC_ADDONS_CACHE_UNUSED'] = $manifest;
         }
 
         return parent::getPackageProviders($app);
