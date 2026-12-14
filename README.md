@@ -15,7 +15,7 @@ The add-on reaches the `clinical_locations` collection by handle only and works 
 ## Requirements
 
 - PHP 8.4 or later
-- Statamic 6.35 or later
+- Statamic 6.43.2 or later
 - A host that carries the `statamic-blueprint-namespace-slash` patch from `uams-web/patches-statamic-cms`: without it, a collection that lists its blueprints from an added namespace fails with "Undefined array key 0".
 
 ## Installation
