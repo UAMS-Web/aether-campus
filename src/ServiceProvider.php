@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Campus;
 
+use Illuminate\Contracts\Foundation\Application;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedAddressComputedsRegistrar;
@@ -29,18 +30,32 @@ class ServiceProvider extends AddonServiceProvider
      * must match `vite.config.js`; the built files are committed under
      * `resources/dist`.
      *
+     * It is set in the constructor rather than as a property default: the coverage
+     * driver attributes no line to a property default, so Pest reports each item's
+     * mutant as uncovered and no test can kill it.
+     *
      * @var array{input: list<string>, publicDirectory: string}
      */
-    // A property default holds no executable line, so coverage reports each item as uncovered
-    // although tests/Unit/ViteBuildTest.php pins the whole array against vite.config.js.
-    // @pest-mutate-ignore: RemoveArrayItem
-    protected $vite = [
-        'input' => [
-            'resources/js/cp.js',
-            'resources/css/cp.css',
-        ],
-        'publicDirectory' => 'resources/dist',
-    ];
+    protected $vite;
+
+    /**
+     * Set the Vite build of the Control Panel assets.
+     *
+     * @param  Application  $app  The application the provider belongs to.
+     */
+    public function __construct($app)
+    {
+        parent::__construct($app);
+
+        // Point Vite at the Control Panel entries and their committed build directory
+        $this->vite = [
+            'input' => [
+                'resources/js/cp.js',
+                'resources/css/cp.css',
+            ],
+            'publicDirectory' => 'resources/dist',
+        ];
+    }
 
     /**
      * The directory holding a collection's blueprints, read in place of the host's
