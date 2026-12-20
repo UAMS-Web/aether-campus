@@ -96,3 +96,23 @@ it('rejects a missing or invalid value', function (string $blueprint, mixed $val
     'half a coordinate' => [['lat' => 34.7492719, 'lng' => null]],
     'not a number' => [['lat' => 'north', 'lng' => -92.3198281]],
 ]);
+
+it('loads and saves an existing "lat, lng" string without losing the coordinates', function (string $blueprint): void {
+    // Load the stored text value the way the Control Panel does
+    $loaded = facilityMapFields($blueprint, '34.7492719, -92.3198281')->preProcess();
+    throw_unless($loaded instanceof Fields, RuntimeException::class, 'The fields did not load.');
+    $submitted = $loaded->values();
+    throw_unless($submitted instanceof Collection, RuntimeException::class, 'The fields have no loaded values.');
+
+    // Save what was loaded, without touching the map
+    $fields = facilityMapFields($blueprint, $submitted->all()['map'] ?? null);
+    $fields->validate();
+
+    $processed = $fields->process();
+    throw_unless($processed instanceof Fields, RuntimeException::class, 'The fields did not process.');
+    $values = $processed->values();
+    throw_unless($values instanceof Collection, RuntimeException::class, 'The fields have no values.');
+
+    // Expect the same coordinates, now structured
+    expect($values->all())->toBe(['map' => ['lat' => 34.7492719, 'lng' => -92.3198281]]);
+})->with('facility blueprints');
