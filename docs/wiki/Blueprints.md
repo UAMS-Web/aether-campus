@@ -14,7 +14,7 @@ The add-on serves five blueprints for the `facilities` collection, as `collectio
 
 | Field | On | Effect |
 | --- | --- | --- |
-| `streetaddress`, `city`, `state`, `zip` | Building, Building Complex, Parking Facility (`streetaddress` also on Parking Area) | The entry's own address parts. A blank value counts as not provided. |
+| `address` | Building, Building Complex, Parking Facility, Parking Area | The entry's own address, stored as `street_address`, `city`, `state_province_region` and `postal_code`. A Parking Area shows the street line only. A blank part counts as not provided. |
 | `streetaddress_query` | Parking Area | When on, the area provides its own street address; when off, it inherits. |
 | `parking_query` | Building | When on, the building links the parking entity named in `parking_facility`. |
 | `parking_facility` | Building, Building Division | The parking entity to use. A division reads it only while `parking_facility_inherit_query` is off. |

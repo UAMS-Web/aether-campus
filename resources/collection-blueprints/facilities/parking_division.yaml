@@ -109,15 +109,23 @@ tabs:
               instructions: 'Leave this off to inherit the street address from the parent parking facility. Turn it on to give this parking area its own street address.'
               localizable: false
           -
-            handle: streetaddress
-            field: aether-shared::uamsweb_common_address.street_address
-            config:
-              display: 'Street Address'
+            handle: address
+            field:
+              type: address
+              address_line_2_include: false
+              city_include: false
+              state_province_region_american_include: false
+              state_province_region_canadian_include: false
+              state_province_region_international_include: false
+              postal_code_include: false
+              country_include: false
+              display: Address
               if:
                 streetaddress_query: 'equals true'
               validate:
-                - required
                 - sometimes
+                - required
+              localizable: false
           -
             handle: map
             field: aether-shared::uamsweb_common_address.map
@@ -125,7 +133,6 @@ tabs:
               display: 'GPS Location of the Entrance to the Parking Area'
               validate:
                 - required
-                - lat_lng
           -
             handle: parking_instructions
             field: aether-shared::uamsweb_common.article
