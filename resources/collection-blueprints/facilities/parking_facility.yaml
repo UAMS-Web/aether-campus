@@ -160,7 +160,6 @@ tabs:
               display: 'GPS Location of the Entrance to the Parking Facility'
               validate:
                 - required
-                - lat_lng
           -
             handle: parking_instructions
             field: aether-shared::uamsweb_common.article
