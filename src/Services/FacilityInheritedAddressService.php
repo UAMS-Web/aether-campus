@@ -208,13 +208,8 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
         // Read the stored address, which the Address fieldtype persists as a subfield map
         $address = $entry->get(self::ADDRESS_HANDLE);
 
-        // Stop when the value is not the expected map
-        if (! is_array($address)) {
-            return null;
-        }
-
-        // Read the requested subfield
-        $value = $address[$subfield] ?? null;
+        // Read the requested subfield, when the value is the expected map
+        $value = is_array($address) ? ($address[$subfield] ?? null) : null;
 
         // Only a non-empty string counts as provided
         if (
