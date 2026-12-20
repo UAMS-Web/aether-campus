@@ -391,7 +391,6 @@ tabs:
               display: 'GPS Location of the Main Facility Entrance'
               validate:
                 - required
-                - lat_lng
           -
             handle: parking_query
             field: aether-shared::uamsweb_common.true_false
