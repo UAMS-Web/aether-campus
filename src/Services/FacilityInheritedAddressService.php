@@ -20,13 +20,11 @@ use UAMSWeb\Aether\Campus\Support\AncestorIds;
  * provides one. The ancestor walk reuses {@see AncestorIds::forEntry},
  * which is cycle-safe by construction.
  *
- * The CITY follows the same walk with one difference, and the difference is a
- * property of the blueprints rather than a choice here: no facility blueprint
- * gates a city behind a toggle. `building`, `building_complex` and
- * `parking_facility` carry a flat `city`; `building_division` and
- * `parking_division` carry none at all, so both always inherit. A parking
- * division can therefore hold its own street address and no city of its own,
- * which is asymmetric but is what the blueprints say (#1225).
+ * The CITY, STATE and postal code follow the same walk with one difference, which is a
+ * property of the blueprints rather than a choice here: none is gated behind a toggle.
+ * `building`, `building_complex` and `parking_facility` carry them in their `address`
+ * value; `building_division` has no `address` field and `parking_division` shows only
+ * the street line, so both always inherit the others (#1225).
  */
 final class FacilityInheritedAddressService implements ResolvesFacilityAddress
 {
@@ -41,26 +39,39 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
     private const string ADDRESS_TOGGLE_HANDLE = 'streetaddress_query';
 
     /**
-     * Street address field handle.
+     * Handle of the `address` field, stored as a map of subfield values.
      */
-    private const string STREET_ADDRESS_HANDLE = 'streetaddress';
+    private const string ADDRESS_HANDLE = 'address';
 
     /**
-     * City field handle. No facility blueprint gates it behind a toggle.
+     * Street address subfield handle.
      */
-    private const string CITY_HANDLE = 'city';
+    private const string STREET_ADDRESS_SUBFIELD = 'street_address';
 
     /**
-     * State field handle. Flat on a facility; the location side stores three
-     * preset-specific variants of the same component (#2389).
+     * City subfield handle.
      */
-    private const string STATE_HANDLE = 'state';
+    private const string CITY_SUBFIELD = 'city';
 
     /**
-     * Postal code field handle. Named `zip` on a facility and `postal_code` on a
-     * location's address value -- the same component under two names (#2389).
+     * Subfield handle the Address fieldtype stores every preset's state under.
      */
-    private const string POSTAL_CODE_HANDLE = 'zip';
+    private const string STATE_SUBFIELD = 'state_province_region';
+
+    /**
+     * Subfield handle naming the preset the address was entered under.
+     */
+    private const string PRESET_SUBFIELD = 'preset';
+
+    /**
+     * Preset an address with no stored preset was entered under: the fieldtype's first option.
+     */
+    private const string DEFAULT_PRESET = 'american';
+
+    /**
+     * Postal code subfield handle.
+     */
+    private const string POSTAL_CODE_SUBFIELD = 'postal_code';
 
     /**
      * Resolve the effective street address: the entry's own when it provides one,
@@ -81,7 +92,7 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
         Entry $entry
     ): ?string {
         // Walk for the city, which no blueprint gates behind a toggle
-        return $this->resolveInherited($entry, fn (Entry $candidate): ?string => $this->providedCity($candidate));
+        return $this->resolveInherited($entry, fn (Entry $candidate): ?string => $this->providedSubfield($candidate, self::CITY_SUBFIELD));
     }
 
     /**
@@ -91,7 +102,7 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
         Entry $entry
     ): ?string {
         // Walk for the state, ungated like the city
-        return $this->resolveInherited($entry, fn (Entry $candidate): ?string => $this->providedValue($candidate, self::STATE_HANDLE));
+        return $this->resolveInherited($entry, fn (Entry $candidate): ?string => $this->providedState($candidate));
     }
 
     /**
@@ -100,8 +111,8 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
     public function resolvePostalCode(
         Entry $entry
     ): ?string {
-        // Walk for the postal code, stored as `zip` on a facility
-        return $this->resolveInherited($entry, fn (Entry $candidate): ?string => $this->providedValue($candidate, self::POSTAL_CODE_HANDLE));
+        // Walk for the postal code, ungated like the city
+        return $this->resolveInherited($entry, fn (Entry $candidate): ?string => $this->providedSubfield($candidate, self::POSTAL_CODE_SUBFIELD));
     }
 
     /**
@@ -164,31 +175,41 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
     }
 
     /**
-     * The entry's own usable city, or null when it stores nothing usable.
-     *
-     * No toggle case, unlike the street address: a facility blueprint either carries a
-     * `city` field or does not.
+     * The entry's own usable state: the shared state subfield, or the variant for the
+     * stored preset, which is how an import writes it.
      */
-    private function providedCity(
+    private function providedState(
         Entry $entry
     ): ?string {
-        // The city has no toggle, so it is an ordinary field read
-        return $this->providedValue($entry, self::CITY_HANDLE);
+        // Prefer the shared subfield the Control Panel saves
+        $state = $this->providedSubfield($entry, self::STATE_SUBFIELD);
+
+        // Stop when the shared subfield holds it
+        if ($state !== null) {
+            return $state;
+        }
+
+        // Read the preset the address was entered under, when the value is the expected map
+        $address = $entry->get(self::ADDRESS_HANDLE);
+        $preset = is_array($address) ? ($address[self::PRESET_SUBFIELD] ?? null) : null;
+
+        // Read the variant for that preset
+        return $this->providedSubfield($entry, self::STATE_SUBFIELD.'_'.(is_string($preset) ? $preset : self::DEFAULT_PRESET));
     }
 
     /**
-     * The entry's own usable value for an ungated address field, or null when it stores
+     * The entry's own usable value for an address subfield, or null when it stores
      * nothing usable.
-     *
-     * Every address component except the street address is ungated on a facility, so one
-     * reader serves them all rather than a near-identical method per handle.
      */
-    private function providedValue(
+    private function providedSubfield(
         Entry $entry,
-        string $handle
+        string $subfield
     ): ?string {
-        // Read the stored value
-        $value = $entry->get($handle);
+        // Read the stored address, which the Address fieldtype persists as a subfield map
+        $address = $entry->get(self::ADDRESS_HANDLE);
+
+        // Read the requested subfield, when the value is the expected map
+        $value = is_array($address) ? ($address[$subfield] ?? null) : null;
 
         // Only a non-empty string counts as provided
         if (
@@ -217,19 +238,8 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
             return null;
         }
 
-        // Read the stored street address
-        $address = $entry->get(self::STREET_ADDRESS_HANDLE);
-
-        // Only a non-empty string counts as a provided address
-        if (
-            ! is_string($address)
-            || trim($address) === ''
-        ) {
-            return null;
-        }
-
-        // Return the entry's own street address
-        return $address;
+        // Read the street address subfield
+        return $this->providedSubfield($entry, self::STREET_ADDRESS_SUBFIELD);
     }
 
     /**
