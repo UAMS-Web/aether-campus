@@ -63,3 +63,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Decision.** `composer`, the pre-commit hook and `ci.yml` run the guards under `.claude/skills/`. Three scripts stay in `scripts/`: `setup-git-hooks.php` and `spell.mjs`, which are templates their skills say to copy into the repository, and `check-parallel-safe-tests.php`, which no skill ships.
 
 **Why.** The local copies had drifted from the ones CI runs, so the two gates could disagree.
+
+---
+
+## 2026-12-20: Facility and parking addresses use the `address` fieldtype (UAMS-Web/aether-campus#124)
+
+**Decision.** The `facilities` blueprints hold one `address` field in place of `streetaddress`, `city`, `state` and `zip`, and the resolver reads only that field. A parking area shows its street line only. The host converts existing entries.
+
+**Why.** Clinic locations already store addresses this way, and the switch is made before the next pilot import.
+
+**Rejected.** Keeping the four flat fields; reading both shapes, which would keep two stored forms alive; giving a parking area a full address, which would change what it inherits.
+
+**Companion.** UAMS-Web/aether-campus#124

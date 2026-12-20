@@ -9,7 +9,7 @@ Two interfaces let another add-on read a facility's resolved address and parking
 | `resolveStreetAddress(Entry $entry)` | `?string` | The street address of the entry or its nearest ancestor that provides one. |
 | `resolveCity(Entry $entry)` | `?string` | The city, resolved the same way. |
 | `resolveState(Entry $entry)` | `?string` | The state, resolved the same way. |
-| `resolvePostalCode(Entry $entry)` | `?string` | The ZIP code (the `zip` field), resolved the same way. |
+| `resolvePostalCode(Entry $entry)` | `?string` | The ZIP code (`postal_code` in the `address` field), resolved the same way. |
 
 Only the street address is gated by a blueprint rule (the Parking Area toggle); the other three read their field on each entry and take the first non-blank value on the way up. Each returns `null` when nothing provides a value, or when the entry has no usable id to walk from.
 

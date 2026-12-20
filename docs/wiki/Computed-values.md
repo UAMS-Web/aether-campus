@@ -6,7 +6,7 @@ The add-on registers computed values on the `facilities` collection. A computed 
 | --- | --- | --- |
 | `resolved_street_address` | `?string` | The street address of the entry, or of the nearest ancestor that provides one. |
 
-The street address is gated by blueprint. A `Building`, `Building Complex` or `Parking Facility` provides its own `streetaddress`. A `Parking Area` provides its own only while `streetaddress_query` is on, and otherwise inherits. A `Building Division` has no address fields and always inherits. A blank or whitespace-only value counts as not provided, and the value is `null` when no ancestor provides one.
+The street address is gated by blueprint. A `Building`, `Building Complex` or `Parking Facility` provides its own street line in its `address` field. A `Parking Area` provides its own only while `streetaddress_query` is on, and otherwise inherits. A `Building Division` has no `address` field and always inherits. A blank or whitespace-only value counts as not provided, and the value is `null` when no ancestor provides one.
 
 The city, state and ZIP code resolve the same way without the toggle, but they are not computed values: read them through [`resolveCity`, `resolveState` and `resolvePostalCode`](Interfaces.md).
 
