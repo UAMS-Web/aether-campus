@@ -42,7 +42,7 @@ it('registers the resolved_street_address computed on the facilities collection'
 
     $entry = Mockery::mock(Entry::class);
     $entry->shouldReceive('blueprint')->andReturn($blueprint);
-    $entry->shouldReceive('get')->with('streetaddress')->andReturn('99 Elm St.');
+    $entry->shouldReceive('get')->with('address')->andReturn(['street_address' => '99 Elm St.']);
 
     expect($captured)->toBeCallable();
 

@@ -118,33 +118,15 @@ tabs:
               if:
                 google_business_profile_cid_query: 'equals true'
           -
-            handle: streetaddress
-            field: aether-shared::uamsweb_common_address.street_address
-            config:
-              display: 'Approximate Street Address'
-              validate:
-                - required
-          -
-            handle: city
+            handle: address
             field:
-              type: text
-              display: City
+              type: address
+              address_line_2_include: false
+              street_address_label: 'Approximate Street Address'
+              display: Address
               validate:
                 - required
               localizable: false
-          -
-            handle: state
-            field: aether-shared::uamsweb_common_address.state
-            config:
-              display: State
-              validate:
-                - required
-          -
-            handle: zip
-            field: aether-shared::uamsweb_common_address.zip
-            config:
-              validate:
-                - required
           -
             handle: regions
             field: aether-shared::uamsweb_common_address.regions

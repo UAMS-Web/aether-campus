@@ -24,7 +24,7 @@ uses(MockeryPHPUnitIntegration::class);
  * @command  php artisan test --compact tests/Feature/Services/Facilities/FacilityInheritedAddressServiceTest.php
  */
 it('returns a building entry own street address', function (): void {
-    $building = makeFacilityEntry('b1', 'building', null, ['streetaddress' => '4301 W. Markham St.']);
+    $building = makeFacilityEntry('b1', 'building', null, ['address' => ['street_address' => '4301 W. Markham St.']]);
 
     expect((new FacilityInheritedAddressService)->resolveStreetAddress($building))
         ->toBe('4301 W. Markham St.');
@@ -33,7 +33,7 @@ it('returns a building entry own street address', function (): void {
 it('returns a parking division own address when the toggle is on', function (): void {
     $parking = makeFacilityEntry('pk1', 'parking_division', null, [
         'streetaddress_query' => true,
-        'streetaddress' => '4401 Shuffield Drive',
+        'address' => ['street_address' => '4401 Shuffield Drive'],
     ]);
 
     expect((new FacilityInheritedAddressService)->resolveStreetAddress($parking))
@@ -41,7 +41,7 @@ it('returns a parking division own address when the toggle is on', function (): 
 });
 
 it('inherits the parent address for a parking division with the toggle off', function (): void {
-    $facility = makeFacilityEntry('fac1', 'parking_facility', null, ['streetaddress' => '2422 N. Thompson St.']);
+    $facility = makeFacilityEntry('fac1', 'parking_facility', null, ['address' => ['street_address' => '2422 N. Thompson St.']]);
     $parkingPage = makePage('fac1');
     $parking = makeFacilityEntry('pk1', 'parking_division', $parkingPage, ['streetaddress_query' => false]);
 
@@ -53,9 +53,9 @@ it('inherits the parent address for a parking division with the toggle off', fun
 });
 
 it('inherits the parent building address for a wing with no address fields', function (): void {
-    $building = makeFacilityEntry('bldg1', 'building', null, ['streetaddress' => '4301 W. Markham St.']);
+    $building = makeFacilityEntry('bldg1', 'building', null, ['address' => ['street_address' => '4301 W. Markham St.']]);
     $wingPage = makePage('bldg1');
-    $wing = makeFacilityEntry('wing1', 'building_division', $wingPage, ['streetaddress' => null]);
+    $wing = makeFacilityEntry('wing1', 'building_division', $wingPage, ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
     EntryFacade::shouldReceive('find')->with('bldg1')->andReturn($building);
@@ -65,11 +65,11 @@ it('inherits the parent building address for a wing with no address fields', fun
 });
 
 it('resolves a multi-level inherited address from the nearest ancestor with one', function (): void {
-    $top = makeFacilityEntry('top', 'building', null, ['streetaddress' => '123 Main St.']);
+    $top = makeFacilityEntry('top', 'building', null, ['address' => ['street_address' => '123 Main St.']]);
     $midPage = makePage('top');
-    $mid = makeFacilityEntry('mid', 'building_division', $midPage, ['streetaddress' => null]);
+    $mid = makeFacilityEntry('mid', 'building_division', $midPage, ['address' => null]);
     $wingPage = makePage('mid');
-    $wing = makeFacilityEntry('wing', 'building_division', $wingPage, ['streetaddress' => null]);
+    $wing = makeFacilityEntry('wing', 'building_division', $wingPage, ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing')->andReturn($wing);
     EntryFacade::shouldReceive('find')->with('mid')->andReturn($mid);
@@ -81,9 +81,9 @@ it('resolves a multi-level inherited address from the nearest ancestor with one'
 
 it('returns null when no ancestor carries a street address', function (): void {
     $topPage = null;
-    $top = makeFacilityEntry('top', 'building_division', $topPage, ['streetaddress' => null]);
+    $top = makeFacilityEntry('top', 'building_division', $topPage, ['address' => null]);
     $wingPage = makePage('top');
-    $wing = makeFacilityEntry('wing', 'building_division', $wingPage, ['streetaddress' => null]);
+    $wing = makeFacilityEntry('wing', 'building_division', $wingPage, ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing')->andReturn($wing);
     EntryFacade::shouldReceive('find')->with('top')->andReturn($top);
@@ -93,7 +93,7 @@ it('returns null when no ancestor carries a street address', function (): void {
 });
 
 it('returns null without error for an entry with no address that has no ancestors', function (): void {
-    $orphan = makeFacilityEntry('orphan', 'building_division', null, ['streetaddress' => null]);
+    $orphan = makeFacilityEntry('orphan', 'building_division', null, ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('orphan')->andReturn($orphan);
 
@@ -102,10 +102,10 @@ it('returns null without error for an entry with no address that has no ancestor
 });
 
 it('ignores a blank own street address and inherits instead', function (): void {
-    $building = makeFacilityEntry('bldg', 'building', null, ['streetaddress' => '4301 W. Markham St.']);
+    $building = makeFacilityEntry('bldg', 'building', null, ['address' => ['street_address' => '4301 W. Markham St.']]);
     $childPage = makePage('bldg');
-    // A building-complex child whose own streetaddress is whitespace-only must inherit.
-    $child = makeFacilityEntry('child', 'building_complex', $childPage, ['streetaddress' => '   ']);
+    // A building-complex child whose own street address is whitespace-only must inherit.
+    $child = makeFacilityEntry('child', 'building_complex', $childPage, ['address' => ['street_address' => '   ']]);
 
     EntryFacade::shouldReceive('findOrFail')->with('child')->andReturn($child);
     EntryFacade::shouldReceive('find')->with('bldg')->andReturn($building);
@@ -122,7 +122,7 @@ it('returns null without walking when the entry has no usable id', function (): 
     $entry = Mockery::mock(Entry::class);
     $entry->shouldReceive('id')->andReturn(null);
     $entry->shouldReceive('blueprint')->andReturn($blueprint);
-    $entry->shouldReceive('get')->with('streetaddress')->andReturn(null);
+    $entry->shouldReceive('get')->with('address')->andReturn(null);
 
     expect((new FacilityInheritedAddressService)->resolveStreetAddress($entry))->toBeNull();
 });
@@ -131,7 +131,7 @@ it('skips an ancestor id that no longer resolves to an entry', function (): void
     // The structural parent points at a now-deleted entry: AncestorIds
     // still returns its id, but loading it yields null and must be skipped.
     $ghostPage = makePage('ghost');
-    $wing = makeFacilityEntry('wing', 'building_division', $ghostPage, ['streetaddress' => null]);
+    $wing = makeFacilityEntry('wing', 'building_division', $ghostPage, ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing')->andReturn($wing);
     EntryFacade::shouldReceive('find')->with('ghost')->andReturnNull();
@@ -144,16 +144,16 @@ it('treats a null blueprint as no handle and reads the own address', function ()
     // is simply skipped and the own street address is returned.
     $entry = Mockery::mock(Entry::class);
     $entry->shouldReceive('blueprint')->andReturnNull();
-    $entry->shouldReceive('get')->with('streetaddress')->andReturn('5 Oak St.');
+    $entry->shouldReceive('get')->with('address')->andReturn(['street_address' => '5 Oak St.']);
 
     expect((new FacilityInheritedAddressService)->resolveStreetAddress($entry))->toBe('5 Oak St.');
 });
 
 it('returns a building_complex own address even when an ancestor has a different one', function (): void {
     // Own address must win — the walk must not even be consulted.
-    $ancestor = makeFacilityEntry('anc', 'building', null, ['streetaddress' => '999 Ancestor Rd.']);
+    $ancestor = makeFacilityEntry('anc', 'building', null, ['address' => ['street_address' => '999 Ancestor Rd.']]);
     $complexPage = makePage('anc');
-    $complex = makeFacilityEntry('bc', 'building_complex', $complexPage, ['streetaddress' => '100 Complex Ave.']);
+    $complex = makeFacilityEntry('bc', 'building_complex', $complexPage, ['address' => ['street_address' => '100 Complex Ave.']]);
 
     EntryFacade::shouldReceive('findOrFail')->with('bc')->andReturn($complex);
     EntryFacade::shouldReceive('find')->with('anc')->andReturn($ancestor);
@@ -163,18 +163,18 @@ it('returns a building_complex own address even when an ancestor has a different
 });
 
 it('returns a parking_facility own address', function (): void {
-    $parkingFacility = makeFacilityEntry('pf', 'parking_facility', null, ['streetaddress' => '200 Park Blvd.']);
+    $parkingFacility = makeFacilityEntry('pf', 'parking_facility', null, ['address' => ['street_address' => '200 Park Blvd.']]);
 
     expect((new FacilityInheritedAddressService)->resolveStreetAddress($parkingFacility))
         ->toBe('200 Park Blvd.');
 });
 
 it('inherits when a parking_division toggle is on but its own address is blank', function (): void {
-    $building = makeFacilityEntry('fac', 'building', null, ['streetaddress' => '300 Real St.']);
+    $building = makeFacilityEntry('fac', 'building', null, ['address' => ['street_address' => '300 Real St.']]);
     $parkingPage = makePage('fac');
     $parking = makeFacilityEntry('pk', 'parking_division', $parkingPage, [
         'streetaddress_query' => true,
-        'streetaddress' => '',
+        'address' => ['street_address' => ''],
     ]);
 
     EntryFacade::shouldReceive('findOrFail')->with('pk')->andReturn($parking);
@@ -185,15 +185,15 @@ it('inherits when a parking_division toggle is on but its own address is blank',
 });
 
 it('skips a toggle-off parking_division ancestor that stores an address', function (): void {
-    $top = makeFacilityEntry('top', 'building', null, ['streetaddress' => '500 Real Ave.']);
+    $top = makeFacilityEntry('top', 'building', null, ['address' => ['street_address' => '500 Real Ave.']]);
     $midPage = makePage('top');
     // A toggle-off parking_division ancestor with a stored address must be skipped, not leaked.
     $mid = makeFacilityEntry('mid', 'parking_division', $midPage, [
         'streetaddress_query' => false,
-        'streetaddress' => '999 Skip Me.',
+        'address' => ['street_address' => '999 Skip Me.'],
     ]);
     $wingPage = makePage('mid');
-    $wing = makeFacilityEntry('wing', 'building_division', $wingPage, ['streetaddress' => null]);
+    $wing = makeFacilityEntry('wing', 'building_division', $wingPage, ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing')->andReturn($wing);
     EntryFacade::shouldReceive('find')->with('mid')->andReturn($mid);
@@ -204,7 +204,7 @@ it('skips a toggle-off parking_division ancestor that stores an address', functi
 });
 
 it('ignores a non-string own street address', function (mixed $nonString): void {
-    $entry = makeFacilityEntry('x', 'building', null, ['streetaddress' => $nonString]);
+    $entry = makeFacilityEntry('x', 'building', null, ['address' => ['street_address' => $nonString]]);
     EntryFacade::shouldReceive('findOrFail')->with('x')->andReturn($entry);
 
     expect((new FacilityInheritedAddressService)->resolveStreetAddress($entry))->toBeNull();
@@ -220,15 +220,15 @@ it('ignores a non-string own street address', function (mixed $nonString): void 
  */
 
 it('returns a building entry own city', function (): void {
-    $building = makeFacilityEntry('b1', 'building', null, ['city' => 'Little Rock']);
+    $building = makeFacilityEntry('b1', 'building', null, ['address' => ['city' => 'Little Rock']]);
 
     expect((new FacilityInheritedAddressService)->resolveCity($building))->toBe('Little Rock');
 });
 
 it('inherits the parent building city for a wing, which carries none', function (): void {
-    $building = makeFacilityEntry('bldg1', 'building', null, ['city' => 'Little Rock']);
+    $building = makeFacilityEntry('bldg1', 'building', null, ['address' => ['city' => 'Little Rock']]);
     $wingPage = makePage('bldg1');
-    $wing = makeFacilityEntry('wing1', 'building_division', $wingPage, ['city' => null]);
+    $wing = makeFacilityEntry('wing1', 'building_division', $wingPage, ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
     EntryFacade::shouldReceive('find')->with('bldg1')->andReturn($building);
@@ -240,11 +240,11 @@ it('inherits a parking division city regardless of its street-address toggle', f
     // The street address is gated behind `streetaddress_query`; the city is not, because a
     // parking division carries no city field at all. Asserted with the toggle ON, which is
     // the arm that would fail if the city walk copied the address walk wholesale.
-    $facility = makeFacilityEntry('fac1', 'parking_facility', null, ['city' => 'Fort Smith']);
+    $facility = makeFacilityEntry('fac1', 'parking_facility', null, ['address' => ['city' => 'Fort Smith']]);
     $parkingPage = makePage('fac1');
     $parking = makeFacilityEntry('pk1', 'parking_division', $parkingPage, [
         'streetaddress_query' => true,
-        'city' => null,
+        'address' => null,
     ]);
 
     EntryFacade::shouldReceive('findOrFail')->with('pk1')->andReturn($parking);
@@ -254,7 +254,7 @@ it('inherits a parking division city regardless of its street-address toggle', f
 });
 
 it('returns null when no ancestor provides a city', function (): void {
-    $wing = makeFacilityEntry('wing1', 'building_division', null, ['city' => null]);
+    $wing = makeFacilityEntry('wing1', 'building_division', null, ['address' => null]);
 
     // The ancestor walk resolves the entry itself through findOrFail before climbing; with
     // no parent page there is nothing above it.
@@ -264,7 +264,7 @@ it('returns null when no ancestor provides a city', function (): void {
 });
 
 it('ignores a blank city rather than returning whitespace', function (): void {
-    $building = makeFacilityEntry('b1', 'building', null, ['city' => '   ']);
+    $building = makeFacilityEntry('b1', 'building', null, ['address' => ['city' => '   ']]);
 
     // Whitespace is not a provided city, so the walk proceeds and finds no ancestor.
     EntryFacade::shouldReceive('findOrFail')->with('b1')->andReturn($building);
@@ -273,14 +273,14 @@ it('ignores a blank city rather than returning whitespace', function (): void {
 });
 
 it('returns a building entry own state', function (): void {
-    $building = makeFacilityEntry('b1', 'building', null, ['state' => 'AR']);
+    $building = makeFacilityEntry('b1', 'building', null, ['address' => ['state_province_region' => 'AR']]);
 
     expect((new FacilityInheritedAddressService)->resolveState($building))->toBe('AR');
 });
 
 it('inherits the parent building state for a wing, which carries none', function (): void {
-    $building = makeFacilityEntry('bldg1', 'building', null, ['state' => 'AR']);
-    $wing = makeFacilityEntry('wing1', 'building_division', makePage('bldg1'), ['state' => null]);
+    $building = makeFacilityEntry('bldg1', 'building', null, ['address' => ['state_province_region' => 'AR']]);
+    $wing = makeFacilityEntry('wing1', 'building_division', makePage('bldg1'), ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
     EntryFacade::shouldReceive('find')->with('bldg1')->andReturn($building);
@@ -289,14 +289,14 @@ it('inherits the parent building state for a wing, which carries none', function
 });
 
 it('returns a building entry own postal code', function (): void {
-    $building = makeFacilityEntry('b1', 'building', null, ['zip' => '72205']);
+    $building = makeFacilityEntry('b1', 'building', null, ['address' => ['postal_code' => '72205']]);
 
     expect((new FacilityInheritedAddressService)->resolvePostalCode($building))->toBe('72205');
 });
 
 it('inherits the parent building postal code for a wing, which carries none', function (): void {
-    $building = makeFacilityEntry('bldg1', 'building', null, ['zip' => '72205']);
-    $wing = makeFacilityEntry('wing1', 'building_division', makePage('bldg1'), ['zip' => null]);
+    $building = makeFacilityEntry('bldg1', 'building', null, ['address' => ['postal_code' => '72205']]);
+    $wing = makeFacilityEntry('wing1', 'building_division', makePage('bldg1'), ['address' => null]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
     EntryFacade::shouldReceive('find')->with('bldg1')->andReturn($building);
@@ -305,7 +305,7 @@ it('inherits the parent building postal code for a wing, which carries none', fu
 });
 
 it('returns null for a state and a postal code that no ancestor provides', function (): void {
-    $wing = makeFacilityEntry('wing1', 'building_division', null, ['state' => null, 'zip' => '   ']);
+    $wing = makeFacilityEntry('wing1', 'building_division', null, ['address' => ['state_province_region' => null, 'postal_code' => '   ']]);
 
     EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
 
@@ -314,6 +314,29 @@ it('returns null for a state and a postal code that no ancestor provides', funct
     expect($service->resolveState($wing))->toBeNull()
         ->and($service->resolvePostalCode($wing))->toBeNull();
 });
+
+it('reads the state from the variant for the stored preset, as an import writes it', function (array $address, string $expected): void {
+    $building = makeFacilityEntry('b1', 'building', null, ['address' => $address]);
+
+    expect((new FacilityInheritedAddressService)->resolveState($building))->toBe($expected);
+})->with([
+    'no stored preset' => [['state_province_region_american' => 'AR'], 'AR'],
+    'american' => [['preset' => 'american', 'state_province_region_american' => 'AR'], 'AR'],
+    'canadian' => [['preset' => 'canadian', 'state_province_region_canadian' => 'ON', 'state_province_region_american' => 'AR'], 'ON'],
+    'international' => [['preset' => 'international', 'state_province_region_international' => 'Bavaria'], 'Bavaria'],
+    'a preset that is not a string' => [['preset' => 1, 'state_province_region_american' => 'AR'], 'AR'],
+    'the shared subfield wins' => [['state_province_region' => 'AR', 'state_province_region_american' => 'TN'], 'AR'],
+]);
+
+it('resolves nothing from an address that is not a map', function (mixed $stored): void {
+    $building = makeFacilityEntry('b1', 'building', null, ['address' => $stored]);
+    EntryFacade::shouldReceive('findOrFail')->with('b1')->andReturn($building);
+
+    $service = new FacilityInheritedAddressService;
+
+    expect($service->resolveStreetAddress($building))->toBeNull()
+        ->and($service->resolveState($building))->toBeNull();
+})->with(['text' => '4301 W. Markham St.', 'number' => 72205]);
 
 /**
  * Build a facility entry mock with an id, blueprint handle, structural parent

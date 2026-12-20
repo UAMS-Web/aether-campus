@@ -4,13 +4,13 @@ It assumes the add-on is installed (see [Installation (README)](https://github.c
 
 ## 1. Create a building
 
-In the Control Panel, open the `facilities` collection and add an entry with the `Building` blueprint. Give it a title, then fill in the street address, city, state and ZIP code. Save and publish it.
+In the Control Panel, open the `facilities` collection and add an entry with the `Building` blueprint. Give it a title, then fill in the **Address** field: street address, city, state and postal code. Save and publish it.
 
 The entry now stores its own address, and its computed `resolved_street_address` equals the street address you typed.
 
 ## 2. Create a wing inside it
 
-Add a second entry with the `Building Division` blueprint, and place it under the building in the collection's structure. A building division has no address fields. Save and publish it.
+Add a second entry with the `Building Division` blueprint, and place it under the building in the collection's structure. A building division has no `address` field. Save and publish it.
 
 ## 3. Read the wing's address
 
