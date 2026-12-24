@@ -54,10 +54,10 @@ final class CampusTags extends Tags
     {
         $value = $this->params->get('step_free');
 
-        return match (true) {
-            is_bool($value) => $value ? 'true' : 'false',
-            is_string($value) => $value,
-            default => null,
-        };
+        if (is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+
+        return is_string($value) ? $value : null;
     }
 }

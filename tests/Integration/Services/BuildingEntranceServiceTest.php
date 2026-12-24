@@ -162,6 +162,12 @@ it('reads a missing or damaged text value as empty', function (mixed $stored): v
     'a boolean' => [true],
 ]);
 
+it('keeps each door option the blueprint offers', function (string $option): void {
+    $building = entranceEntry('building', ['entrances' => [entranceRow('A', ['opens_by' => $option])]]);
+
+    expect((new BuildingEntranceService)->resolveEntrances($building)[0]['opens_by'] ?? null)->toBe($option);
+})->with(['push', 'button', 'staff']);
+
 it('reads unknown as its own value and does not treat it as step-free', function (): void {
     $building = entranceEntry('building', ['entrances' => [entranceRow('A', ['step_free' => 'unknown'])]]);
     $service = new BuildingEntranceService;
@@ -219,7 +225,9 @@ it('filters by step-free status, accepting each spelling', function (string $fil
 
     $kept = (new BuildingEntranceService)->filterStepFree($entrances, $filter);
 
-    expect(array_column($kept, 'label'))->toBe($expected);
+    // Expect a list, so a caller can index it from zero
+    expect(array_column($kept, 'label'))->toBe($expected)
+        ->and(array_keys($kept))->toBe(array_keys($expected));
 })->with([
     'true' => ['true', ['Y']],
     'yes' => ['yes', ['Y']],

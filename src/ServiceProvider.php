@@ -59,6 +59,9 @@ class ServiceProvider extends AddonServiceProvider
     {
         parent::__construct($app);
 
+        // Register the `campus` tag
+        $this->tags = [CampusTags::class];
+
         // Point Vite at the Control Panel entries and their committed build directory
         $this->vite = [
             'input' => [

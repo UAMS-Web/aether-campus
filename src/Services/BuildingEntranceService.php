@@ -36,9 +36,6 @@ final class BuildingEntranceService
     /** @var list<string> */
     private const array OPENS_BY = ['push', 'button', 'staff'];
 
-    /** Sort rank of each step-free value: step-free first, unknown before known-not. */
-    private const array STEP_FREE_RANK = [self::YES => 0, self::UNKNOWN => 1, self::NO => 2];
-
     /**
      * The building's entrances, step-free first, then main entrances, then stored order;
      * null when the entry is not a building.
@@ -118,13 +115,21 @@ final class BuildingEntranceService
         };
 
         // Keep nothing for a value that is not recognized, and say so
-        if ($wanted === null) {
-            Log::warning('The step_free filter value is not recognized, so no entrances are returned.', ['step_free' => $filter]);
+        return $wanted === null
+            ? $this->rejectFilter($filter)
+            : array_values(array_filter($entrances, static fn (array $entrance): bool => $entrance['step_free'] === $wanted));
+    }
 
-            return [];
-        }
+    /**
+     * Log an unrecognized step-free filter and keep no entrances.
+     *
+     * @return list<Entrance>
+     */
+    private function rejectFilter(string $filter): array
+    {
+        Log::warning('The step_free filter value is not recognized, so no entrances are returned.', ['step_free' => $filter]);
 
-        return array_values(array_filter($entrances, static fn (array $entrance): bool => $entrance['step_free'] === $wanted));
+        return [];
     }
 
     /**
@@ -207,17 +212,26 @@ final class BuildingEntranceService
     }
 
     /**
-     * Order entrances step-free first, then main entrances first, keeping stored order within a tie.
+     * Order entrances step-free first, then unknown, then not step-free; main entrances first
+     * within each group, and stored order within a tie.
      *
      * @param  list<Entrance>  $entrances
      * @return list<Entrance>
      */
     private function ordered(array $entrances): array
     {
-        // `usort` is stable in PHP 8, so ties keep their stored order
-        usort($entrances, static fn (array $a, array $b): int => [self::STEP_FREE_RANK[$a['step_free']], $a['is_main'] ? 0 : 1]
-            <=> [self::STEP_FREE_RANK[$b['step_free']], $b['is_main'] ? 0 : 1]);
+        // Walk each access group in order, main entrances before the rest
+        $ordered = [];
+        foreach ([self::YES, self::UNKNOWN, self::NO] as $access) {
+            foreach ([true, false] as $main) {
+                foreach ($entrances as $entrance) {
+                    if ($entrance['step_free'] === $access && $entrance['is_main'] === $main) {
+                        $ordered[] = $entrance;
+                    }
+                }
+            }
+        }
 
-        return $entrances;
+        return $ordered;
     }
 }
