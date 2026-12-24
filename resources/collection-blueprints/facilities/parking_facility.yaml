@@ -140,8 +140,69 @@ tabs:
             field: aether-shared::uamsweb_common_address.map
             config:
               display: 'GPS Location of the Entrance to the Parking Facility'
+              instructions: 'Where vehicles enter the parking facility. Pedestrian exits are listed separately below.'
               validate:
                 - required
+          -
+            handle: pedestrian_exits
+            field:
+              type: grid
+              display: 'Pedestrian exits'
+              instructions: |-
+                List each place where people leave the parking facility on foot, for example a stairwell, an elevator lobby or a walkway to a building. The GPS location above is where vehicles enter, not where people exit.
+
+                Leave this empty if none are known. Choose "Unknown" for anything that has not been checked: it is never shown as accessible.
+              mode: stacked
+              add_row: 'Add an exit'
+              reorderable: true
+              localizable: false
+              fields:
+                -
+                  handle: label
+                  field:
+                    type: text
+                    display: Name
+                    instructions: 'What people call this exit, for example "Stairwell A" or "Elevator to the hospital".'
+                    validate:
+                      - required
+                -
+                  handle: map
+                  field: aether-shared::uamsweb_common_address.map
+                  config:
+                    display: 'GPS Location of the Exit'
+                -
+                  handle: step_free
+                  field:
+                    type: button_group
+                    display: 'Step-free access'
+                    instructions: 'Can a person leave through this exit without using any steps? "Unknown" means it has not been checked.'
+                    default: unknown
+                    options:
+                      -
+                        key: 'yes'
+                        value: Yes
+                      -
+                        key: 'no'
+                        value: No
+                      -
+                        key: unknown
+                        value: Unknown
+                -
+                  handle: automatic_door
+                  field:
+                    type: button_group
+                    display: 'Automatic door'
+                    default: unknown
+                    options:
+                      -
+                        key: 'yes'
+                        value: Yes
+                      -
+                        key: 'no'
+                        value: No
+                      -
+                        key: unknown
+                        value: Unknown
           -
             handle: parking_instructions
             field: aether-shared::uamsweb_common.article

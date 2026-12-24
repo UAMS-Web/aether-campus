@@ -60,6 +60,14 @@ The `campus:entrances` tag returns the same list for one building:
 
 `building` is the building's entry id. `step_free` takes `true` or `yes`, `false` or `no`, and `unknown`; `unknown` matches only entrances recorded as unknown, never step-free ones. Leave it out to list every entrance. A building with no entrances, an id that finds nothing and an entry that is not a building all give an empty result. A `step_free` value that is not recognized also gives an empty result and logs a warning, so a typo cannot show every entrance as step-free.
 
+## Pedestrian exits
+
+| Handle | Returns | Effect |
+| --- | --- | --- |
+| `resolved_pedestrian_exits` | `?array` | The parking facility's or parking area's exits, each as `id`, `label`, `step_free`, `automatic_door` and `map`. |
+
+It is `null` on every entry that is not a `parking_facility` or a `parking_division`; an entry with no exits gives an empty list. The list is ordered on read: step-free exits first, then unknown, then not step-free, with the stored order kept within a group. Values and defaults follow the building entrances above: `step_free` and `automatic_door` are `yes`, `no` or `unknown`, and a missing or unrecognized stored value reads as `unknown`. The entry's own point stays the vehicle entrance and is not added to the list.
+
 ## Reverse references
 
 | Handle | Returns | Effect |

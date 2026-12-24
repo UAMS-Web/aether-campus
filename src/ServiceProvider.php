@@ -11,6 +11,7 @@ use Statamic\Tags\Tags;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesEntranceComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedAddressComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedParkingComputedsRegistrar;
+use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesPedestrianExitComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesPointOfInterestComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesReverseReferenceComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress;
@@ -118,5 +119,6 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->make(FacilitiesReverseReferenceComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesPointOfInterestComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesEntranceComputedsRegistrar::class)->register();
+        $this->app->make(FacilitiesPedestrianExitComputedsRegistrar::class)->register();
     }
 }

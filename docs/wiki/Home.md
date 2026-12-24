@@ -19,7 +19,7 @@ This wiki holds the documentation: a walkthrough, guides by task, the reference 
 ## Reference
 
 - [Computed values](Computed-values.md): every value the add-on computes on a facility, and the `campus:entrances` tag.
-- [Blueprints](Blueprints.md): the facility blueprints, the entrances grid and the fields that drive inheritance.
+- [Blueprints](Blueprints.md): the facility blueprints, the entrances and pedestrian exits grids and the fields that drive inheritance.
 - [Interfaces](Interfaces.md): the two interfaces other add-ons read.
 
 ## Project
