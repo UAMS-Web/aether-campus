@@ -44,11 +44,11 @@ class ServiceProvider extends AddonServiceProvider
     protected $vite;
 
     /**
-     * The Antlers tags the add-on registers.
+     * The Antlers tags the add-on registers, set in the constructor for the reason `$vite` is.
      *
      * @var list<class-string<Tags>>
      */
-    protected $tags = [CampusTags::class];
+    protected $tags;
 
     /**
      * Set the Vite build of the Control Panel assets.

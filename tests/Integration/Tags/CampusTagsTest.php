@@ -6,6 +6,7 @@ use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Fields\Blueprint;
+use UAMSWeb\Aether\Campus\ServiceProvider;
 use UAMSWeb\Aether\Campus\Tags\CampusTags;
 
 uses(MockeryPHPUnitIntegration::class);
@@ -54,6 +55,24 @@ function tagEntry(string $blueprintHandle, array $entrances): Entry
 it('is registered under the campus handle', function (): void {
     expect(CampusTags::handle())->toBe('campus')
         ->and(app('statamic.tags')->get('campus'))->toBe(CampusTags::class);
+});
+
+it('is the only tag the provider registers', function (): void {
+    // Subclass the provider to read its protected tag list
+    $probe = new class(app()) extends ServiceProvider
+    {
+        /**
+         * The provider's tag list.
+         *
+         * @return list<string>
+         */
+        public function registeredTags(): array
+        {
+            return $this->tags;
+        }
+    };
+
+    expect($probe->registeredTags())->toBe([CampusTags::class]);
 });
 
 it("lists a building's entrances with step-free ones first", function (): void {
