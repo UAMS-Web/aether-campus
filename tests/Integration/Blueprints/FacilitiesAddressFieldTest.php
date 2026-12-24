@@ -50,7 +50,7 @@ function facilityEntries(array $node): array
 function facilityHandles(string $blueprint): array
 {
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities')."/{$blueprint}.yaml");
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$blueprint}.yaml");
 
     return array_values(array_filter(array_column(facilityEntries($parsed), 'handle'), is_string(...)));
 }
@@ -63,7 +63,7 @@ function facilityHandles(string $blueprint): array
 function facilityAddressEntry(string $blueprint): array
 {
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities')."/{$blueprint}.yaml");
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$blueprint}.yaml");
     $entry = array_find(facilityEntries($parsed), fn (array $candidate): bool => $candidate['handle'] === 'address');
 
     // Fail loudly rather than validate an empty field set

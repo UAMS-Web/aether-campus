@@ -57,7 +57,7 @@ it('serves the global location number under the add-on namespace', function (): 
 it('references the global location number through the add-on namespace', function (string $handle): void {
     // Parse the blueprint YAML
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities')."/{$handle}.yaml");
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$handle}.yaml");
 
     // Expect exactly one reference, and that it names this add-on
     expect(globalLocationNumberReferences($parsed))->toBe(['aether-campus::uamsweb_common_identifiers.globallocationnumber']);

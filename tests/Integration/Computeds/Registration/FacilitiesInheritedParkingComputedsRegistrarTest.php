@@ -13,6 +13,9 @@ use UAMSWeb\Aether\Campus\Services\FacilityInheritedParkingService;
 
 uses(MockeryPHPUnitIntegration::class);
 
+// Serve the collection under its own handle only, so each test reads one registration
+beforeEach(fn () => config()->set('aether-campus.legacy_handle_fallback', false));
+
 /**
  * @covers AMSWEB\AETHER\CAMPUS\Services\ComputedFields\Registration\FacilitiesInheritedParkingComputedsRegistrar
  *
@@ -40,7 +43,7 @@ it('registers the six parking computeds on both consumer collections', function 
         'resolved_parking_validated',
     ];
 
-    foreach (['facilities'] as $collection) {
+    foreach (['points_of_interest'] as $collection) {
         foreach ($handles as $handle) {
             expect($captured)->toHaveKey("{$collection}|{$handle}");
         }
@@ -65,7 +68,7 @@ it('registers the six parking computeds on both consumer collections', function 
     ]);
     EntryFacade::shouldReceive('find')->with('pe')->andReturn($entity);
 
-    $callback = fn (string $handle): callable => $captured["facilities|{$handle}"];
+    $callback = fn (string $handle): callable => $captured["points_of_interest|{$handle}"];
 
     expect(($callback('resolved_parking_facility'))($building, 'IGNORED'))->toBe('pe')
         ->and(($callback('resolved_parking_facility_name'))($building, 'IGNORED'))->toBe('Deck A')

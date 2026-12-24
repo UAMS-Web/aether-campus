@@ -28,9 +28,9 @@ it('publishes its config file under the tag the README names', function (): void
         ->and(array_values($paths))->toBe([config_path('aether-campus.php')]);
 });
 
-it('registers every facilities computed value when the add-on boots', function (): void {
-    // Read the computed callbacks Statamic holds for the facilities collection
-    $handles = Collection::getComputedCallbacks('facilities')->keys()->sort()->values()->all();
+it('registers every points_of_interest computed value when the add-on boots', function (): void {
+    // Read the computed callbacks Statamic holds for the points_of_interest collection
+    $handles = Collection::getComputedCallbacks('points_of_interest')->keys()->sort()->values()->all();
 
     // Expect the address, parking and reverse-reference computeds, each from its own registrar
     expect($handles)->toBe([

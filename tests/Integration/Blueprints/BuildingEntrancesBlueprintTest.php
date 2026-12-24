@@ -48,7 +48,7 @@ function entranceBlueprintEntry(array $node, string $handle): ?array
 function buildingBlueprintYaml(): array
 {
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities').'/building.yaml');
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest').'/building.yaml');
 
     return $parsed;
 }

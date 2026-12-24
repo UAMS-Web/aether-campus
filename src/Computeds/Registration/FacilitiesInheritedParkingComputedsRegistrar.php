@@ -6,25 +6,17 @@ namespace UAMSWeb\Aether\Campus\Computeds\Registration;
 
 use Statamic\Entries\Entry;
 use Statamic\Facades\Collection;
+use UAMSWeb\Aether\Campus\CampusCollection;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedParkingService;
 
 /**
- * Registers the own-or-inherited parking computeds on the `facilities`
+ * Registers the own-or-inherited parking computeds on the `points_of_interest`
  * collection, exposing each entry's effective parking
  * entity and its name, instructions, directions, and free/validated flags for
  * templates and structured data.
  */
 final readonly class FacilitiesInheritedParkingComputedsRegistrar
 {
-    /**
-     * Collections that receive the computeds; the `clinical_locations` registrations move with the clinical add-on.
-     *
-     * @var list<string>
-     */
-    private const array COLLECTIONS = [
-        'facilities',
-    ];
-
     /**
      * @param  FacilityInheritedParkingService  $facilityInheritedParking  Resolves the own-or-inherited parking values.
      */
@@ -50,8 +42,8 @@ final readonly class FacilitiesInheritedParkingComputedsRegistrar
             'resolved_parking_validated' => fn (Entry $entry, mixed $_stored): ?bool => $service->resolveParkingValidated($entry),
         ];
 
-        // Register every computed on every consumer collection
-        foreach (self::COLLECTIONS as $collection) {
+        // Register every computed on every collection handle the add-on serves; the `clinical_locations` registrations move with the clinical add-on
+        foreach (CampusCollection::handles() as $collection) {
             foreach ($computeds as $handle => $callback) {
                 Collection::computed(
                     $collection,

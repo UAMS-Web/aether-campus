@@ -17,7 +17,7 @@ covers(FacilitiesReverseReferenceComputedValues::class);
 | FacilitiesReverseReferenceComputedValues (#1372)
 |--------------------------------------------------------------------------
 |
-| The `facilities` reverse-reference computeds are thin wiring over the shared
+| The `points_of_interest` reverse-reference computeds are thin wiring over the shared
 | ReverseEntryReferenceResolver (whose real-Stache behavior — scalar/array/multi
 | storage matching — is proved in ReverseEntryReferenceResolverTest). These mock
 | the resolver to pin the exact (collections, field, id) each reverse resolves,
@@ -37,6 +37,9 @@ function facReverseEntry(?string $id): Entry
     return $entry;
 }
 
+// Serve the collection under its own handle only, so each test reads one registration
+beforeEach(fn () => config()->set('aether-campus.legacy_handle_fallback', false));
+
 it('resolves areas served for parking from the direct parking_facility field across locations and facilities', function (): void {
     $expected = EntryCollection::make();
     $entry = facReverseEntry('fac-1');
@@ -44,7 +47,7 @@ it('resolves areas served for parking from the direct parking_facility field acr
     $resolver = Mockery::mock(ReverseEntryReferenceResolver::class);
     $resolver->shouldReceive('resolve')
         ->once()
-        ->with(['clinical_locations', 'facilities'], 'parking_facility', 'fac-1')
+        ->with(['clinical_locations', 'points_of_interest'], 'parking_facility', 'fac-1')
         ->andReturn($expected);
 
     expect(new FacilitiesReverseReferenceComputedValues($resolver)->resolveAreasServedForParking($entry))
@@ -73,7 +76,7 @@ it('passes the entry id straight through, including a null id for an unsaved fac
     $entry = facReverseEntry(null);
 
     $resolver = Mockery::mock(ReverseEntryReferenceResolver::class);
-    $resolver->shouldReceive('resolve')->once()->with(['clinical_locations', 'facilities'], 'parking_facility', null)->andReturn($parking);
+    $resolver->shouldReceive('resolve')->once()->with(['clinical_locations', 'points_of_interest'], 'parking_facility', null)->andReturn($parking);
     $resolver->shouldReceive('resolve')->once()->with('clinical_locations', 'facility', null)->andReturn($contained);
 
     $service = new FacilitiesReverseReferenceComputedValues($resolver);

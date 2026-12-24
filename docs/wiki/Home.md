@@ -1,4 +1,4 @@
-Aether Campus keeps the places a UAMS site talks about: facilities, buildings and their parking. It adds the `facilities` collection's blueprints to a Statamic site, works out each facility's effective address and parking from the structure around it, and offers two interfaces so other add-ons can read those answers without knowing how they are found. It is written for site builders who author facilities and for developers who read them from another add-on.
+Aether Campus keeps the places a UAMS site talks about: facilities, buildings and their parking. It adds the `points_of_interest` collection's blueprints to a Statamic site, works out each facility's effective address and parking from the structure around it, and offers two interfaces so other add-ons can read those answers without knowing how they are found. It is written for site builders who author facilities and for developers who read them from another add-on.
 
 This wiki holds the documentation: a walkthrough, guides by task, the reference and troubleshooting. The [README](https://github.com/UAMS-Web/aether-campus#readme) keeps the overview, the requirements and installation.
 

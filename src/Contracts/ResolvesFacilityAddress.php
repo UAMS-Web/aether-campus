@@ -7,7 +7,7 @@ namespace UAMSWeb\Aether\Campus\Contracts;
 use Statamic\Entries\Entry;
 
 /**
- * Resolves the effective street address of an entry in the `facilities` collection.
+ * Resolves the effective street address of an entry in the `points_of_interest` collection.
  *
  * An entry's own value wins; otherwise the nearest structural ancestor that provides one
  * answers. Every method returns null when nothing in the chain provides the component.

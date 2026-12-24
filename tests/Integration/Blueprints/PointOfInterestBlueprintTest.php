@@ -30,7 +30,7 @@ use UAMSWeb\Aether\Campus\Taxonomies\PointOfInterestCategoryTaxonomy;
 function poiBlueprintYaml(): array
 {
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities').'/point_of_interest.yaml');
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest').'/point_of_interest.yaml');
 
     return $parsed;
 }
@@ -82,9 +82,9 @@ function poiFieldEntry(array $node, string $handle): ?array
     return null;
 }
 
-it('resolves through the collections.facilities namespace with the documented fields', function (): void {
+it('resolves through the collections.points_of_interest namespace with the documented fields', function (): void {
     // Resolve the blueprint the way a host's collection would
-    $blueprint = Blueprint::find('collections.facilities::point_of_interest');
+    $blueprint = Blueprint::find('collections.points_of_interest::point_of_interest');
 
     // Expect a blueprint carrying every field of the ticket's model
     $contents = $blueprint?->contents() ?? [];
@@ -99,11 +99,11 @@ it('reuses the shared map field buildings use', function (): void {
     expect(poiFieldEntry(poiBlueprintYaml(), 'map')['field'] ?? null)->toBe('aether-shared::uamsweb_common_address.map');
 });
 
-it('points the building field at the facilities collection and allows one', function (): void {
+it('points the building field at the points_of_interest collection and allows one', function (): void {
     $field = poiFieldConfig('building');
 
     expect($field['type'] ?? null)->toBe('entries')
-        ->and($field['collections'] ?? null)->toBe(['facilities'])
+        ->and($field['collections'] ?? null)->toBe(['points_of_interest'])
         ->and($field['max_items'] ?? null)->toBe(1)
         ->and($field)->not->toHaveKey('validate');
 });

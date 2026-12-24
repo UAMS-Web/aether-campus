@@ -1,4 +1,4 @@
-The add-on serves five blueprints for the `facilities` collection, as `collections.facilities.<blueprint>`, with every handle unchanged so stored content keeps resolving. This page lists what each blueprint is for and the fields that decide how an address or parking value is inherited.
+The add-on serves five blueprints for the `points_of_interest` collection, as `collections.points_of_interest.<blueprint>`, with every handle unchanged so stored content keeps resolving. This page lists what each blueprint is for and the fields that decide how an address or parking value is inherited.
 
 ## The blueprints
 
@@ -11,7 +11,7 @@ The add-on serves five blueprints for the `facilities` collection, as `collectio
 | Parking Area | `parking_division` | Stores its own only while `streetaddress_query` is on. | Is a parking entity. |
 | Point of Interest | `point_of_interest` | None. | None. |
 
-A point of interest is a place people look for that is not a building: a clinic entrance, a pharmacy, a lobby desk, an accessible restroom, a bus stop. It stores a title, a short description, search keywords, one `category` term, an optional `building`, a `floor_label`, an optional `map` point and accessibility notes. Only the title and the category are required. It lives in the `facilities` collection beside the other blueprints, so no collection is created. Its categories (Clinics, Services, Parking, Entrances, Restrooms, Transit are typical) are terms of the `point_of_interest_categories` taxonomy, whose term blueprint the add-on serves as `taxonomies.point_of_interest_categories::default`. The add-on creates the taxonomy when the host has none and its taxonomy directory is writable; on a read-only deployment the host adds `content/taxonomies/point_of_interest_categories.yaml` itself.
+A point of interest is a place people look for that is not a building: a clinic entrance, a pharmacy, a lobby desk, an accessible restroom, a bus stop. It stores a title, a short description, search keywords, one `category` term, an optional `building`, a `floor_label`, an optional `map` point and accessibility notes. Only the title and the category are required. It lives in the `points_of_interest` collection beside the other blueprints, so no collection is created. Its categories (Clinics, Services, Parking, Entrances, Restrooms, Transit are typical) are terms of the `point_of_interest_categories` taxonomy, whose term blueprint the add-on serves as `taxonomies.point_of_interest_categories::default`. The add-on creates the taxonomy when the host has none and its taxonomy directory is writable; on a read-only deployment the host adds `content/taxonomies/point_of_interest_categories.yaml` itself.
 
 ## Entrances
 

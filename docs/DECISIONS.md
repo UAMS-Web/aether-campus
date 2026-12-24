@@ -111,3 +111,17 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Reusing the building `entrances` service for parking: it is tied to the `building` blueprint, its main-entrance flag and fallback to the building point have no parking meaning, and widening it would have touched code already pinned by mutation tests. Pedestrian exits as entries linked to the parking entry: a seventh blueprint and a second lookup, and an exit could outlive its parking entry. Changing the meaning of `map`: stored points would silently move from vehicle entrance to pedestrian exit.
 
 **Companion.** UAMS-Web/aether-campus#145
+
+---
+
+## 2026-12-24: The collection handle is `points_of_interest`, with the old handle kept for one release (UAMS-Web/aether-campus#138)
+
+**Decision.** The collection the add-on serves is `points_of_interest`, in one place (`UAMSWeb\Aether\Campus\CampusCollection`). The blueprints live in `resources/collection-blueprints/points_of_interest` under the `collections.points_of_interest` namespace, every computed value is registered on that collection, and the `entries` fields in the add-on's blueprints list it. Blueprint handles, field handles, computed handles and class names do not change.
+
+**Why.** The collection holds points of interest of every kind beside buildings and parking (#136), and its handle should say so. Doing it while few hosts hold content under the old handle costs less than later.
+
+**Fallback.** `legacy_handle_fallback` in `config/aether-campus.php`, on by default, also serves the blueprints under `collections.facilities` and registers every computed value on `facilities`, so a host that has not renamed its collection still boots and resolves every value. It cannot change the collections an `entries` field lists, so the add-on's own pickers need the renamed collection. The option is removed in the release after the one that ships it.
+
+**Rejected.** Listing both handles in each `entries` field: Statamic reads a listed collection that does not exist as a null and fails on it, so a host holding only one of them would break. A runtime rewrite of the blueprints to follow the host's handle: more moving parts than a one-release bridge warrants. Renaming the `Facilities*` classes with the handle: they are internal to this add-on's wiring and the ticket moves the handle only.
+
+**Companion.** UAMS-Web/aether-campus#138. Consumers of the old handle outside this add-on are tracked in their own repositories.

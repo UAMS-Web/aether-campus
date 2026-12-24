@@ -49,7 +49,7 @@
         "uams-web/aether-shared": ">=0.8 <1.0"
     },
     "suggest": {
-        "uams-web/aether-campus-wayfinding": "A campus map, place directory and routes built on the facilities collection."
+        "uams-web/aether-campus-wayfinding": "A campus map, place directory and routes built on the points_of_interest collection."
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",

@@ -1,4 +1,4 @@
-The add-on registers computed values on the `facilities` collection. A computed value is read like a field, is never stored, and is worked out when the entry is read, so it follows whatever the entry and its structure hold at that moment. The two groups below differ in where they look: the address and parking values walk up the structure, and the reverse values search other entries.
+The add-on registers computed values on the `points_of_interest` collection. A computed value is read like a field, is never stored, and is worked out when the entry is read, so it follows whatever the entry and its structure hold at that moment. The two groups below differ in where they look: the address and parking values walk up the structure, and the reverse values search other entries.
 
 ## Address
 
@@ -72,9 +72,9 @@ It is `null` on every entry that is not a `parking_facility` or a `parking_divis
 
 | Handle | Returns | Effect |
 | --- | --- | --- |
-| `areas_served_for_parking` | entries | Published `clinical_locations` and `facilities` entries whose `parking_facility` names this facility directly. |
+| `areas_served_for_parking` | entries | Published `clinical_locations` and `points_of_interest` entries whose `parking_facility` names this facility directly. |
 | `contained_locations` | entries | Published `clinical_locations` entries whose `facility` field names this facility. |
 
 `areas_served_for_parking` counts direct references only: an entry that merely inherits parking from another facility is not listed. Draft entries are left out of both. When the `clinical_locations` collection does not exist, `contained_locations` is empty.
 
-A computed value is registered on the whole `facilities` collection, so it exists on an entry of any blueprint, but it returns a useful answer only where the blueprint carries the fields it reads.
+A computed value is registered on the whole `points_of_interest` collection, so it exists on an entry of any blueprint, but it returns a useful answer only where the blueprint carries the fields it reads.

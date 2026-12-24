@@ -11,7 +11,7 @@ use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress;
 use UAMSWeb\Aether\Campus\Support\AncestorIds;
 
 /**
- * Resolves the effective address components for a `facilities` collection entry.
+ * Resolves the effective address components for a `points_of_interest` collection entry.
  *
  * Building / building-complex / parking-facility entries carry their own address.
  * A wing (`building_division`) carries none and a parking division

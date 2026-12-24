@@ -38,11 +38,11 @@ it('publishes the parking methods a consumer reads', function (): void {
 it('lists no contained locations when the clinical_locations collection is absent', function (): void {
     expect(Collection::find('clinical_locations'))->toBeNull();
 
-    Collection::make('facilities')->save();
+    Collection::make('points_of_interest')->save();
 
     $facility = new StatamicEntry;
     $facility->id('facility-without-clinical');
-    $facility->collection('facilities');
+    $facility->collection('points_of_interest');
 
     expect(app(FacilitiesReverseReferenceComputedValues::class)
         ->resolveContainedLocations($facility))->toHaveCount(0);

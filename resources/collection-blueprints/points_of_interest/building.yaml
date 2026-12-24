@@ -479,7 +479,7 @@ tabs:
               type: entries
               display: 'Main Parking Area for the Facility'
               collections:
-                - facilities
+                - points_of_interest
               query_scopes:
                 - entries_by_blueprint_parking_facility
                 - entries_by_blueprint_parking_division

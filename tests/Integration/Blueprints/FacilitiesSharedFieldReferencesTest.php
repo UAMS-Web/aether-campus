@@ -59,7 +59,7 @@ function sharedReferences(array $node): array
 it('declares shared field references on each blueprint', function (string $handle): void {
     // Parse the blueprint YAML
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities')."/{$handle}.yaml");
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$handle}.yaml");
 
     // Expect at least one shared reference
     expect(sharedReferences($parsed))->not->toBeEmpty();
@@ -68,7 +68,7 @@ it('declares shared field references on each blueprint', function (string $handl
 it('resolves every shared reference to a field of the shared fieldset type', function (string $handle): void {
     // Parse the blueprint YAML
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities')."/{$handle}.yaml");
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$handle}.yaml");
 
     foreach (sharedReferences($parsed) as $entry) {
         // Split the reference into its fieldset and its field

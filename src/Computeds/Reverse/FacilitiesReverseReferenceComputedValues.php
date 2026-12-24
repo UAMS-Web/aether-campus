@@ -6,15 +6,16 @@ namespace UAMSWeb\Aether\Campus\Computeds\Reverse;
 
 use Statamic\Entries\Entry;
 use Statamic\Entries\EntryCollection;
+use UAMSWeb\Aether\Campus\CampusCollection;
 
 /**
- * The reverse-reference computeds for the `facilities` collection (#1372).
+ * The reverse-reference computeds for the `points_of_interest` collection (#1372).
  *
  * Two directional `entries` pointers aim at a facility but expose no reverse, so
  * a facility cannot answer "who depends on me?":
  *
  * - **Parking** — `parking_facility` (max 1) on `clinical_locations` locations and
- *   on `facilities` buildings / building divisions names the facility that provides
+ *   on `points_of_interest` buildings / building divisions names the facility that provides
  *   their parking. The reverse is the areas this facility serves for parking.
  * - **Containment** — `facility` (max 1) on a `clinical_locations` location names the
  *   building / wing it sits in. The reverse is the locations contained in this facility.
@@ -34,16 +35,6 @@ use Statamic\Entries\EntryCollection;
  */
 class FacilitiesReverseReferenceComputedValues
 {
-    /**
-     * Collections whose entries can name a facility as their parking facility.
-     *
-     * @var list<string>
-     */
-    private const array PARKING_SOURCE_COLLECTIONS = [
-        'clinical_locations',
-        'facilities',
-    ];
-
     /**
      * The direct parking-facility pointer matched for the parking reverse.
      */
@@ -67,7 +58,7 @@ class FacilitiesReverseReferenceComputedValues
     ) {}
 
     /**
-     * Published `clinical_locations` / `facilities` entries that directly name this
+     * Published `clinical_locations` / `points_of_interest` entries that directly name this
      * facility as their parking facility (direct-only; inherited parking excluded).
      *
      * @return EntryCollection<int, Entry>
@@ -76,7 +67,7 @@ class FacilitiesReverseReferenceComputedValues
         Entry $entry
     ): EntryCollection {
         return $this->resolver->resolve(
-            self::PARKING_SOURCE_COLLECTIONS,
+            ['clinical_locations', ...CampusCollection::handles()],
             self::PARKING_FIELD,
             $entry->id()
         );

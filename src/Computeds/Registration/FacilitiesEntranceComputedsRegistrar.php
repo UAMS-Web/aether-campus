@@ -6,10 +6,11 @@ namespace UAMSWeb\Aether\Campus\Computeds\Registration;
 
 use Statamic\Entries\Entry;
 use Statamic\Facades\Collection;
+use UAMSWeb\Aether\Campus\CampusCollection;
 use UAMSWeb\Aether\Campus\Services\BuildingEntranceService;
 
 /**
- * Registers the entrance computeds on the `facilities` collection: a building's ordered
+ * Registers the entrance computeds on the `points_of_interest` collection: a building's ordered
  * entrances and the coordinate of its main entrance.
  */
 final readonly class FacilitiesEntranceComputedsRegistrar
@@ -22,7 +23,7 @@ final readonly class FacilitiesEntranceComputedsRegistrar
     ) {}
 
     /**
-     * Register each entrance computed on `facilities`.
+     * Register each entrance computed on `points_of_interest`.
      */
     public function register(): void
     {
@@ -35,9 +36,11 @@ final readonly class FacilitiesEntranceComputedsRegistrar
             'resolved_main_entrance_coordinate' => fn (Entry $entry, mixed $_stored): ?array => $service->resolveMainEntranceCoordinate($entry),
         ];
 
-        // Register every computed on the collection
-        foreach ($computeds as $handle => $callback) {
-            Collection::computed('facilities', $handle, $callback);
+        // Register every computed on every collection handle the add-on serves
+        foreach (CampusCollection::handles() as $collection) {
+            foreach ($computeds as $handle => $callback) {
+                Collection::computed($collection, $handle, $callback);
+            }
         }
     }
 }

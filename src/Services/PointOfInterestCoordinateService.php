@@ -13,7 +13,7 @@ use UAMSWeb\Aether\Campus\Support\MapPoint;
  * Resolves the coordinate to use for a point of interest: its own map point,
  * otherwise the main entrance point of its building (see `BuildingEntranceService`).
  *
- * Only entries of the `point_of_interest` blueprint resolve; any other `facilities`
+ * Only entries of the `point_of_interest` blueprint resolve; any other `points_of_interest`
  * entry yields null so the computed values stay empty on buildings and parking.
  */
 final class PointOfInterestCoordinateService

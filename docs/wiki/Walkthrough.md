@@ -1,10 +1,10 @@
 By the end of this page you will have a building with a street address and a wing inside it that shows the building's address without storing one of its own.
 
-It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-campus#installation)) in a Statamic site that has a `facilities` collection and the host patch the README names.
+It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-campus#installation)) in a Statamic site that has a `points_of_interest` collection and the host patch the README names.
 
 ## 1. Create a building
 
-In the Control Panel, open the `facilities` collection and add an entry with the `Building` blueprint. Give it a title, then fill in the **Address** field: street address, city, state and postal code. Save and publish it.
+In the Control Panel, open the `points_of_interest` collection and add an entry with the `Building` blueprint. Give it a title, then fill in the **Address** field: street address, city, state and postal code. Save and publish it.
 
 The entry now stores its own address, and its computed `resolved_street_address` equals the street address you typed.
 

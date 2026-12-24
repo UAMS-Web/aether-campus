@@ -8,10 +8,10 @@ use UAMSWeb\Aether\Campus\ServiceProvider;
 
 /*
 |--------------------------------------------------------------------------
-| The `collections.facilities` blueprint namespace (#8)
+| The `collections.points_of_interest` blueprint namespace (#8)
 |--------------------------------------------------------------------------
 |
-| The provider serves its five blueprints to a host's `facilities` collection
+| The provider serves its five blueprints to a host's `points_of_interest` collection
 | by registering a blueprint namespace. The other blueprint tests read the YAML
 | files directly, so only these resolve the blueprints through Statamic and fail
 | when the registration is renamed or dropped.
@@ -19,9 +19,9 @@ use UAMSWeb\Aether\Campus\ServiceProvider;
 | @command php vendor/bin/pest tests/Integration/Blueprints/FacilitiesBlueprintNamespaceTest.php
 */
 
-it('resolves each facilities blueprint through the collections.facilities namespace', function (string $handle): void {
+it('resolves each points_of_interest blueprint through the collections.points_of_interest namespace', function (string $handle): void {
     // Resolve the blueprint the way a host's collection would
-    $blueprint = Blueprint::find("collections.facilities::{$handle}");
+    $blueprint = Blueprint::find("collections.points_of_interest::{$handle}");
 
     // Expect a blueprint carrying the requested handle
     expect($blueprint)->not->toBeNull()
@@ -59,11 +59,11 @@ function facNamespaceHandles(array $contents): array
 it('serves the fields the YAML defines on each resolved blueprint', function (string $handle): void {
     // Collect the field handles the YAML declares
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities')."/{$handle}.yaml");
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$handle}.yaml");
     $declared = facNamespaceHandles($parsed);
 
     // Collect the field handles the resolved blueprint serves
-    $served = facNamespaceHandles(Blueprint::find("collections.facilities::{$handle}")?->contents() ?? []);
+    $served = facNamespaceHandles(Blueprint::find("collections.points_of_interest::{$handle}")?->contents() ?? []);
 
     // Expect every declared handle to be served
     expect($declared)->not->toBeEmpty()
