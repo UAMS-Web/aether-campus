@@ -7,6 +7,8 @@ namespace UAMSWeb\Aether\Campus;
 use Illuminate\Contracts\Foundation\Application;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
+use Statamic\Tags\Tags;
+use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesEntranceComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedAddressComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedParkingComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesPointOfInterestComputedsRegistrar;
@@ -15,6 +17,7 @@ use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedAddressService;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedParkingService;
+use UAMSWeb\Aether\Campus\Tags\CampusTags;
 use UAMSWeb\Aether\Campus\Taxonomies\PointOfInterestCategoryTaxonomy;
 
 /**
@@ -39,6 +42,13 @@ class ServiceProvider extends AddonServiceProvider
      * @var array{input: list<string>, publicDirectory: string}
      */
     protected $vite;
+
+    /**
+     * The Antlers tags the add-on registers.
+     *
+     * @var list<class-string<Tags>>
+     */
+    protected $tags = [CampusTags::class];
 
     /**
      * Set the Vite build of the Control Panel assets.
@@ -104,5 +114,6 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->make(FacilitiesInheritedParkingComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesReverseReferenceComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesPointOfInterestComputedsRegistrar::class)->register();
+        $this->app->make(FacilitiesEntranceComputedsRegistrar::class)->register();
     }
 }

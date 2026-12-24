@@ -374,6 +374,100 @@ tabs:
               validate:
                 - required
           -
+            handle: entrances
+            field:
+              type: grid
+              display: Entrances
+              instructions: |-
+                List each public entrance. Mark one as the main entrance; its point is used as the building's location when it has one, otherwise the GPS location above is used.
+
+                Leave a building with no entrances listed if none are known. Choose "Unknown" for anything that has not been checked: it is never shown as accessible.
+              mode: stacked
+              add_row: 'Add an entrance'
+              reorderable: true
+              localizable: false
+              fields:
+                -
+                  handle: label
+                  field:
+                    type: text
+                    display: Name
+                    instructions: 'What people call this entrance, for example "North entrance" or "Emergency department entrance".'
+                    validate:
+                      - required
+                -
+                  handle: is_main
+                  field:
+                    type: toggle
+                    display: 'Main entrance'
+                    default: false
+                -
+                  handle: map
+                  field: aether-shared::uamsweb_common_address.map
+                  config:
+                    display: 'GPS Location of the Entrance'
+                -
+                  handle: step_free
+                  field:
+                    type: button_group
+                    display: 'Step-free access'
+                    instructions: 'Can a person reach this entrance without using any steps? "Unknown" means it has not been checked.'
+                    default: unknown
+                    options:
+                      -
+                        key: 'yes'
+                        value: Yes
+                      -
+                        key: 'no'
+                        value: No
+                      -
+                        key: unknown
+                        value: Unknown
+                -
+                  handle: automatic_door
+                  field:
+                    type: button_group
+                    display: 'Automatic door'
+                    default: unknown
+                    options:
+                      -
+                        key: 'yes'
+                        value: Yes
+                      -
+                        key: 'no'
+                        value: No
+                      -
+                        key: unknown
+                        value: Unknown
+                -
+                  handle: opens_by
+                  field:
+                    type: select
+                    display: 'Door opens by'
+                    clearable: true
+                    options:
+                      -
+                        key: push
+                        value: 'Pushing the door'
+                      -
+                        key: button
+                        value: 'A button'
+                      -
+                        key: staff
+                        value: 'Staff'
+                -
+                  handle: hours_note
+                  field:
+                    type: text
+                    display: 'Hours note'
+                    instructions: 'For example "Open 6 a.m. to 8 p.m." or "Closed on weekends".'
+                -
+                  handle: arrival_description
+                  field:
+                    type: textarea
+                    display: 'Arrival description'
+                    instructions: 'A plain-language description of what a person finds on arrival, for example where the door is and what is near it.'
+          -
             handle: parking_query
             field: aether-shared::uamsweb_common.true_false
             config:

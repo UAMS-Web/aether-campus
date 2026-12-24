@@ -41,6 +41,25 @@ An overridden instructions or directions value is returned even when no parking 
 
 Both are `null` on every entry that is not a `point_of_interest`. A point counts only when it has a numeric `lat` and `lng`. A place with neither its own point nor a building with one resolves to no coordinate and the source `missing`, which the Control Panel shows in the read-only Computed tab so an editor can fix it.
 
+## Entrances
+
+| Handle | Returns | Effect |
+| --- | --- | --- |
+| `resolved_entrances` | `?array` | The building's entrances, each as `id`, `label`, `is_main`, `step_free`, `automatic_door`, `opens_by`, `hours_note`, `arrival_description` and `map`. |
+| `resolved_main_entrance_coordinate` | `?array` | The `lat`, `lng` and, when stored, `zoom` of the first entrance flagged main that has a point, otherwise of the building's own `map`. |
+
+Both are `null` on every entry that is not a `building`; a building with no entrances gives an empty list. The list is ordered on read: step-free entrances first, then unknown, then not step-free, with main entrances ahead of the rest of each group and the stored order kept within a tie. `step_free` and `automatic_door` are `yes`, `no` or `unknown`, and a missing or unrecognized stored value reads as `unknown`.
+
+The `campus:entrances` tag returns the same list for one building:
+
+```antlers
+{{ campus:entrances building="{id}" step_free="true" }}
+  {{ label }}{{ if is_main }} (main){{ /if }}
+{{ /campus:entrances }}
+```
+
+`building` is the building's entry id. `step_free` takes `true` or `yes`, `false` or `no`, and `unknown`; `unknown` matches only entrances recorded as unknown, never step-free ones. Leave it out to list every entrance. A building with no entrances, an id that finds nothing and an entry that is not a building all give an empty result. A `step_free` value that is not recognized also gives an empty result and logs a warning, so a typo cannot show every entrance as step-free.
+
 ## Reverse references
 
 | Handle | Returns | Effect |

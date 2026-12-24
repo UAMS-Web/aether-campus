@@ -7,6 +7,7 @@ use Mockery\MockInterface;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Fields\Blueprint;
+use UAMSWeb\Aether\Campus\Services\BuildingEntranceService;
 use UAMSWeb\Aether\Campus\Services\PointOfInterestCoordinateService;
 
 uses(MockeryPHPUnitIntegration::class);
@@ -25,7 +26,7 @@ function poiEntry(string $blueprintHandle, array $gets): Entry
     $entry = Mockery::mock(Entry::class);
     $entry->shouldReceive('blueprint')->andReturn($blueprint);
 
-    foreach ($gets as $handle => $value) {
+    foreach ($gets + ['entrances' => null] as $handle => $value) {
         $entry->shouldReceive('get')->with($handle)->andReturn($value);
     }
 
@@ -39,7 +40,7 @@ function poiEntry(string $blueprintHandle, array $gets): Entry
  */
 it('uses the point of interest own map point', function (): void {
     $place = poiEntry('point_of_interest', ['map' => ['lat' => '34.75', 'lng' => -92.32, 'zoom' => 17], 'building' => null]);
-    $service = new PointOfInterestCoordinateService;
+    $service = new PointOfInterestCoordinateService(new BuildingEntranceService);
 
     expect($service->resolveCoordinate($place))->toBe(['lat' => 34.75, 'lng' => -92.32, 'zoom' => 17])
         ->and($service->resolveSource($place))->toBe('own');
@@ -49,7 +50,7 @@ it('falls back to the main entrance point of the building when it has no point o
     $building = poiEntry('building', ['map' => ['lat' => 34.7, 'lng' => -92.3, 'zoom' => 16.5]]);
     EntryFacade::shouldReceive('find')->with('b1')->andReturn($building);
     $place = poiEntry('point_of_interest', ['map' => $stored, 'building' => ['b1']]);
-    $service = new PointOfInterestCoordinateService;
+    $service = new PointOfInterestCoordinateService(new BuildingEntranceService);
 
     expect($service->resolveCoordinate($place))->toBe(['lat' => 34.7, 'lng' => -92.3, 'zoom' => 16.5])
         ->and($service->resolveSource($place))->toBe('building');
@@ -65,14 +66,14 @@ it('accepts a building id stored as a string and leaves out a zoom that is not a
     EntryFacade::shouldReceive('find')->with('b1')->andReturn($building);
     $place = poiEntry('point_of_interest', ['map' => null, 'building' => 'b1']);
 
-    expect((new PointOfInterestCoordinateService)->resolveCoordinate($place))->toBe(['lat' => 1.0, 'lng' => 2.0]);
+    expect(new PointOfInterestCoordinateService(new BuildingEntranceService)->resolveCoordinate($place))->toBe(['lat' => 1.0, 'lng' => 2.0]);
 });
 
 it('looks up no building when none is usable, and resolves to no coordinate and the missing source', function (mixed $building): void {
     // Expect no lookup at all for a value that is not a usable id
     EntryFacade::shouldReceive('find')->never();
     $place = poiEntry('point_of_interest', ['map' => null, 'building' => $building]);
-    $service = new PointOfInterestCoordinateService;
+    $service = new PointOfInterestCoordinateService(new BuildingEntranceService);
 
     expect($service->resolveCoordinate($place))->toBeNull()
         ->and($service->resolveSource($place))->toBe('missing');
@@ -87,7 +88,7 @@ it('looks up no building when none is usable, and resolves to no coordinate and 
 it('resolves to no coordinate when the building id does not load', function (): void {
     EntryFacade::shouldReceive('find')->with('gone')->andReturn(null);
     $place = poiEntry('point_of_interest', ['map' => null, 'building' => ['gone']]);
-    $service = new PointOfInterestCoordinateService;
+    $service = new PointOfInterestCoordinateService(new BuildingEntranceService);
 
     expect($service->resolveCoordinate($place))->toBeNull()
         ->and($service->resolveSource($place))->toBe('missing');
@@ -97,7 +98,7 @@ it('reports the missing source when the building has no point either', function 
     $building = poiEntry('building', ['map' => null]);
     EntryFacade::shouldReceive('find')->with('b1')->andReturn($building);
     $place = poiEntry('point_of_interest', ['map' => null, 'building' => ['b1']]);
-    $service = new PointOfInterestCoordinateService;
+    $service = new PointOfInterestCoordinateService(new BuildingEntranceService);
 
     expect($service->resolveCoordinate($place))->toBeNull()
         ->and($service->resolveSource($place))->toBe('missing');
@@ -105,7 +106,7 @@ it('reports the missing source when the building has no point either', function 
 
 it('leaves every other facilities entry empty', function (string $handle): void {
     $entry = poiEntry($handle, ['map' => ['lat' => 1, 'lng' => 2], 'building' => ['b1']]);
-    $service = new PointOfInterestCoordinateService;
+    $service = new PointOfInterestCoordinateService(new BuildingEntranceService);
 
     expect($service->resolveCoordinate($entry))->toBeNull()
         ->and($service->resolveSource($entry))->toBeNull();
@@ -114,7 +115,7 @@ it('leaves every other facilities entry empty', function (string $handle): void 
 it('leaves an entry with no blueprint empty', function (): void {
     $entry = Mockery::mock(Entry::class);
     $entry->shouldReceive('blueprint')->andReturn(null);
-    $service = new PointOfInterestCoordinateService;
+    $service = new PointOfInterestCoordinateService(new BuildingEntranceService);
 
     expect($service->resolveCoordinate($entry))->toBeNull()
         ->and($service->resolveSource($entry))->toBeNull();
