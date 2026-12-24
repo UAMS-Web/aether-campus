@@ -46,6 +46,7 @@ it('registers every facilities computed value when the add-on boots', function (
         'resolved_parking_free',
         'resolved_parking_instructions',
         'resolved_parking_validated',
+        'resolved_pedestrian_exits',
         'resolved_street_address',
     ]);
 });

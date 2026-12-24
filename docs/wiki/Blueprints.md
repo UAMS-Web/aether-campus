@@ -19,6 +19,12 @@ A building lists its entrances in an `entrances` grid. Each row stores a `label`
 
 `unknown` is a stored value of its own. It means nobody has checked, and the add-on never reads it as accessible: a missing or unrecognized value also reads as `unknown`. The grid lives on the building, not in separate entries, so an entrance cannot outlive its building and the editor sees them together. The main entrance's point replaces the building's `map` point wherever a coordinate is looked up, and the building's `map` ("GPS Location of the Main Facility Entrance") remains the fallback when no main entrance has a point.
 
+## Pedestrian exits
+
+A parking facility and a parking area list where people leave on foot in a `pedestrian_exits` grid. Each row stores a `label` (required), a `map` point, and `step_free` and `automatic_door` (each `yes`, `no` or `unknown`, starting at `unknown`). An entry with no rows validates and saves as before.
+
+The entry's own `map` keeps its meaning: it is where vehicles enter ("GPS Location of the Entrance to the Parking Facility" or "... Parking Area"), and its instructions now say so. The exits are separate rows because a walking route starts at an exit, not at the vehicle entrance. `unknown` is a stored value of its own and is never read as accessible, the same as for a building's entrances.
+
 ## Fields that drive inheritance
 
 | Field | On | Effect |
