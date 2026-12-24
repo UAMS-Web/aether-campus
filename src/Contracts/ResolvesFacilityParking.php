@@ -9,7 +9,7 @@ use Statamic\Entries\Entry;
 /**
  * Resolves the effective parking of an entry that inherits parking from a facility.
  *
- * The entry may be a `facilities` entry or an entry of another collection (a clinical
+ * The entry may be a `points_of_interest` entry or an entry of another collection (a clinical
  * location) that names a facility or a parking facility; the resolver reads it by handle
  * only, so the add-on works when that other collection does not exist. A value the entry
  * does not override comes from the resolved parking facility. Every method returns null

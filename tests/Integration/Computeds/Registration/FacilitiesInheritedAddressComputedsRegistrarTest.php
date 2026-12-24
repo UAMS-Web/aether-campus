@@ -13,12 +13,15 @@ uses(MockeryPHPUnitIntegration::class);
 
 covers(FacilitiesInheritedAddressComputedsRegistrar::class);
 
+// Serve the collection under its own handle only, so each test reads one registration
+beforeEach(fn () => config()->set('aether-campus.legacy_handle_fallback', false));
+
 /**
  * @covers AMSWEB\AETHER\CAMPUS\Services\ComputedFields\Registration\FacilitiesInheritedAddressComputedsRegistrar
  *
  * @command  php artisan test --compact tests/Feature/Services/ComputedFields/Registration/FacilitiesInheritedAddressComputedsRegistrarTest.php
  */
-it('registers the resolved_street_address computed on the facilities collection', function (): void {
+it('registers the resolved_street_address computed on the points_of_interest collection', function (): void {
     // The service is final, so use a real instance and assert delegation through behavior.
     $registrar = new FacilitiesInheritedAddressComputedsRegistrar(new FacilityInheritedAddressService);
 
@@ -28,7 +31,7 @@ it('registers the resolved_street_address computed on the facilities collection'
         ->withArgs(function ($collection, $key, $callback) use (&$captured): bool {
             $captured = $callback;
 
-            return $collection === 'facilities'
+            return $collection === 'points_of_interest'
                 && $key === 'resolved_street_address'
                 && \is_callable($callback);
         });

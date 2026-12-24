@@ -103,12 +103,14 @@ class ServiceProvider extends AddonServiceProvider
     }
 
     /**
-     * Boot the add-on once Statamic has booted: register the computed values on `facilities`.
+     * Boot the add-on once Statamic has booted: register the computed values on `points_of_interest`.
      */
     public function bootAddon(): void
     {
-        // Serve the facilities blueprints as the collection's own, with their handles unchanged
-        Blueprint::addNamespace('collections.facilities', self::collectionBlueprintPath('facilities'));
+        // Serve the blueprints as the collection's own, with their handles unchanged, under every handle the add-on serves
+        foreach (CampusCollection::handles() as $collection) {
+            Blueprint::addNamespace("collections.{$collection}", self::collectionBlueprintPath(CampusCollection::HANDLE));
+        }
 
         // Serve the points-of-interest category term blueprints and make sure the taxonomy exists
         Blueprint::addNamespace('taxonomies.'.PointOfInterestCategoryTaxonomy::HANDLE, PointOfInterestCategoryTaxonomy::blueprintPath());

@@ -6,10 +6,11 @@ namespace UAMSWeb\Aether\Campus\Computeds\Registration;
 
 use Statamic\Entries\Entry;
 use Statamic\Facades\Collection;
+use UAMSWeb\Aether\Campus\CampusCollection;
 use UAMSWeb\Aether\Campus\Services\ParkingPedestrianExitService;
 
 /**
- * Registers the pedestrian-exit computed on the `facilities` collection: a parking facility's
+ * Registers the pedestrian-exit computed on the `points_of_interest` collection: a parking facility's
  * or parking area's ordered exits.
  */
 final readonly class FacilitiesPedestrianExitComputedsRegistrar
@@ -22,14 +23,16 @@ final readonly class FacilitiesPedestrianExitComputedsRegistrar
     ) {}
 
     /**
-     * Register the computed on `facilities`.
+     * Register the computed on `points_of_interest`.
      */
     public function register(): void
     {
         // Alias the injected service for the computed callback
         $service = $this->exits;
 
-        // Resolve the exits and ignore the stored value
-        Collection::computed('facilities', 'resolved_pedestrian_exits', fn (Entry $entry, mixed $_stored): ?array => $service->resolveExits($entry));
+        // Resolve the exits and ignore the stored value, on every collection handle the add-on serves
+        foreach (CampusCollection::handles() as $collection) {
+            Collection::computed($collection, 'resolved_pedestrian_exits', fn (Entry $entry, mixed $_stored): ?array => $service->resolveExits($entry));
+        }
     }
 }

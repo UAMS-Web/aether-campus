@@ -25,6 +25,10 @@ declare(strict_types=1);
 
 return [
 
-    // 'some_key' => 'default',
+    // Keep serving the collection under its old handle, `facilities`, beside `points_of_interest`: the
+    // blueprints, and every computed value. Takes true or false. On for one release so a host can rename
+    // its collection on its own schedule; set it to false once the host has renamed it, and expect the
+    // option to go in the release after.
+    'legacy_handle_fallback' => true,
 
 ];

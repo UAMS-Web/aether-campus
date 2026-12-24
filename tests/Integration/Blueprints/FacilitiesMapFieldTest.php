@@ -52,7 +52,7 @@ function facilityMapFields(string $blueprint, mixed $value): Fields
 {
     // Parse the blueprint YAML and take its map entry
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities')."/{$blueprint}.yaml");
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$blueprint}.yaml");
     $entry = facilityFieldEntry($parsed, 'map');
 
     // Fail loudly rather than validate an empty field set

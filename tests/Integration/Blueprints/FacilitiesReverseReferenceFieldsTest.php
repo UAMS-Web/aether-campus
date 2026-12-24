@@ -25,7 +25,7 @@ use UAMSWeb\Aether\Campus\ServiceProvider;
  */
 function facBlueprintField(string $blueprint, string $handle): ?array
 {
-    $path = ServiceProvider::collectionBlueprintPath('facilities')."/{$blueprint}.yaml";
+    $path = ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$blueprint}.yaml";
     /** @var array{tabs?: array<array-key, array{sections?: array<array-key, array{fields?: array<array-key, array{handle?: string, field?: mixed}>}>}>} $parsed */
     $parsed = Yaml::parseFile($path);
 

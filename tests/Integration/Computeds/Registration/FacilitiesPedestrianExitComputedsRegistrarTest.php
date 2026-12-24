@@ -11,12 +11,15 @@ use UAMSWeb\Aether\Campus\Services\ParkingPedestrianExitService;
 
 uses(MockeryPHPUnitIntegration::class);
 
+// Serve the collection under its own handle only, so each test reads one registration
+beforeEach(fn () => config()->set('aether-campus.legacy_handle_fallback', false));
+
 /**
- * The registrar puts the pedestrian-exit computed on `facilities` (#145).
+ * The registrar puts the pedestrian-exit computed on `points_of_interest` (#145).
  *
  * @command  vendor/bin/pest tests/Integration/Computeds/Registration/FacilitiesPedestrianExitComputedsRegistrarTest.php
  */
-it('registers the computed on facilities and delegates it to the service', function (): void {
+it('registers the computed on points_of_interest and delegates it to the service', function (): void {
     // Capture every registration keyed by "collection|handle"
     $captured = [];
     Collection::shouldReceive('computed')->andReturnUsing(
@@ -37,6 +40,6 @@ it('registers the computed on facilities and delegates it to the service', funct
     new FacilitiesPedestrianExitComputedsRegistrar(new ParkingPedestrianExitService)->register();
 
     // Expect exactly the one handle, ignoring the stored value
-    expect(array_keys($captured))->toBe(['facilities|resolved_pedestrian_exits'])
-        ->and($captured['facilities|resolved_pedestrian_exits']($entry, 'stored'))->toHaveCount(1);
+    expect(array_keys($captured))->toBe(['points_of_interest|resolved_pedestrian_exits'])
+        ->and($captured['points_of_interest|resolved_pedestrian_exits']($entry, 'stored'))->toHaveCount(1);
 });

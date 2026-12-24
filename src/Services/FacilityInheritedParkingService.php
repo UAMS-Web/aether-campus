@@ -11,7 +11,7 @@ use Statamic\Structures\Page;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking;
 
 /**
- * Resolves the effective (own-or-inherited) parking values for `facilities` and
+ * Resolves the effective (own-or-inherited) parking values for `points_of_interest` and
  * `clinical_locations` entries at render time.
  *
  * Parking is modelled as a first-class parking entity (`parking_facility` /

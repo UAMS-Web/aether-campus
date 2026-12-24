@@ -23,12 +23,15 @@ const FACILITIES_REVERSE_HANDLES = [
     'contained_locations',
 ];
 
+// Serve the collection under its own handle only, so each test reads one registration
+beforeEach(fn () => config()->set('aether-campus.legacy_handle_fallback', false));
+
 /**
  * @covers AMSWEB\AETHER\CAMPUS\Services\ComputedFields\Registration\FacilitiesReverseReferenceComputedsRegistrar
  *
  * @command php artisan test --compact tests/Feature/Services/ComputedFields/Registration/FacilitiesReverseReferenceComputedsRegistrarTest.php
  */
-it('registers both reverse computeds exactly once on the facilities collection', function (): void {
+it('registers both reverse computeds exactly once on the points_of_interest collection', function (): void {
     $captured = [];
     $callCount = 0;
     Collection::shouldReceive('computed')->andReturnUsing(
@@ -44,7 +47,7 @@ it('registers both reverse computeds exactly once on the facilities collection',
         ->and(array_keys($captured))->toEqualCanonicalizing(FACILITIES_REVERSE_HANDLES);
 
     foreach (FACILITIES_REVERSE_HANDLES as $handle) {
-        expect($captured[$handle])->toBe('facilities');
+        expect($captured[$handle])->toBe('points_of_interest');
     }
 });
 

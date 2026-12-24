@@ -41,14 +41,14 @@ function exitBlueprintEntry(array $node, string $handle): ?array
 }
 
 /**
- * A parsed `facilities` blueprint.
+ * A parsed `points_of_interest` blueprint.
  *
  * @return array<array-key, mixed>
  */
 function parkingBlueprintYaml(string $blueprint): array
 {
     /** @var array<array-key, mixed> $parsed */
-    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('facilities')."/{$blueprint}.yaml");
+    $parsed = Yaml::parseFile(ServiceProvider::collectionBlueprintPath('points_of_interest')."/{$blueprint}.yaml");
 
     return $parsed;
 }

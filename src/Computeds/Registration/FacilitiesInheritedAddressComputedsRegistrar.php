@@ -6,10 +6,11 @@ namespace UAMSWeb\Aether\Campus\Computeds\Registration;
 
 use Statamic\Entries\Entry;
 use Statamic\Facades\Collection;
+use UAMSWeb\Aether\Campus\CampusCollection;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedAddressService;
 
 /**
- * Registers the `facilities` collection computed that exposes each entry's
+ * Registers the `points_of_interest` collection computed that exposes each entry's
  * effective (own-or-inherited) street address for templates and structured data.
  */
 final readonly class FacilitiesInheritedAddressComputedsRegistrar
@@ -22,18 +23,20 @@ final readonly class FacilitiesInheritedAddressComputedsRegistrar
     ) {}
 
     /**
-     * Register the `resolved_street_address` computed on the `facilities` collection.
+     * Register the `resolved_street_address` computed on the `points_of_interest` collection.
      */
     public function register(): void
     {
         // Alias the injected service for the computed callback
         $service = $this->facilityInheritedAddress;
 
-        // Register the effective street address resolved from self or ancestors
-        Collection::computed(
-            'facilities',
-            'resolved_street_address',
-            fn (Entry $entry, mixed $_stored): ?string => $service->resolveStreetAddress($entry)
-        );
+        // Register the effective street address resolved from self or ancestors, on every collection handle the add-on serves
+        foreach (CampusCollection::handles() as $collection) {
+            Collection::computed(
+                $collection,
+                'resolved_street_address',
+                fn (Entry $entry, mixed $_stored): ?string => $service->resolveStreetAddress($entry)
+            );
+        }
     }
 }

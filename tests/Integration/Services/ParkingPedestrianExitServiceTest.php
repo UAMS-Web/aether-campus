@@ -11,7 +11,7 @@ use UAMSWeb\Aether\Campus\Services\ParkingPedestrianExitService;
 uses(MockeryPHPUnitIntegration::class);
 
 /**
- * Build a mocked `facilities` entry.
+ * Build a mocked `points_of_interest` entry.
  *
  * @param  array<string, mixed>  $gets  Stored values keyed by field handle.
  * @return Entry&MockInterface

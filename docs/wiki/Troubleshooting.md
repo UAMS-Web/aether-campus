@@ -1,14 +1,15 @@
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
-- [The facilities collection fails with "Undefined array key 0"](#the-facilities-collection-fails-with-undefined-array-key-0)
+- [The points_of_interest collection fails with "Undefined array key 0"](#the-points_of_interest-collection-fails-with-undefined-array-key-0)
 - [A wing shows parking instructions but no parking facility](#a-wing-shows-parking-instructions-but-no-parking-facility)
 - [A building has no parking although parking_facility is set](#a-building-has-no-parking-although-parking_facility-is-set)
 - [Contained locations is always empty](#contained-locations-is-always-empty)
+- [An entries picker in a blueprint lists nothing](#an-entries-picker-in-a-blueprint-lists-nothing)
 - [Fixed](#fixed)
 
-## The facilities collection fails with "Undefined array key 0"
+## The points_of_interest collection fails with "Undefined array key 0"
 
-The Control Panel or a template fails while listing the `facilities` collection's blueprints, with:
+The Control Panel or a template fails while listing the `points_of_interest` collection's blueprints, with:
 
 ```text
 Undefined array key 0
@@ -41,6 +42,14 @@ A `Building Division` returns `resolved_parking_instructions` text while `resolv
 **Cause:** the value lists published `clinical_locations` entries whose `facility` field names the facility. It is empty when the host has no `clinical_locations` collection, and draft locations are left out.
 
 **Fix:** publish the locations and confirm each one's `facility` field points at this facility.
+
+## An entries picker in a blueprint lists nothing
+
+The `parking_facility` or `building` picker shows no entries, or a blueprint reports a missing collection.
+
+**Cause:** the add-on's blueprints list the `points_of_interest` collection, and the host still has the collection under its old handle, `facilities`. The fallback keeps the blueprints and computed values working under the old handle, but it cannot change the collections a field lists.
+
+**Fix:** rename the collection to `points_of_interest` in the host, keeping every entry ID, as the README's "Renaming the collection from `facilities`" section describes.
 
 ## Fixed
 

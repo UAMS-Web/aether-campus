@@ -11,12 +11,15 @@ use UAMSWeb\Aether\Campus\Services\BuildingEntranceService;
 
 uses(MockeryPHPUnitIntegration::class);
 
+// Serve the collection under its own handle only, so each test reads one registration
+beforeEach(fn () => config()->set('aether-campus.legacy_handle_fallback', false));
+
 /**
- * The registrar puts the two entrance computeds on `facilities` (#137).
+ * The registrar puts the two entrance computeds on `points_of_interest` (#137).
  *
  * @command  vendor/bin/pest tests/Integration/Computeds/Registration/FacilitiesEntranceComputedsRegistrarTest.php
  */
-it('registers both computeds on facilities and delegates each to the service', function (): void {
+it('registers both computeds on points_of_interest and delegates each to the service', function (): void {
     // Capture every registration keyed by "collection|handle"
     $captured = [];
     Collection::shouldReceive('computed')->andReturnUsing(
@@ -37,7 +40,7 @@ it('registers both computeds on facilities and delegates each to the service', f
     new FacilitiesEntranceComputedsRegistrar(new BuildingEntranceService)->register();
 
     // Expect exactly the two handles, each ignoring the stored value
-    expect(array_keys($captured))->toBe(['facilities|resolved_entrances', 'facilities|resolved_main_entrance_coordinate'])
-        ->and($captured['facilities|resolved_entrances']($entry, 'stored'))->toHaveCount(1)
-        ->and($captured['facilities|resolved_main_entrance_coordinate']($entry, 'stored'))->toBe(['lat' => 1.0, 'lng' => 2.0]);
+    expect(array_keys($captured))->toBe(['points_of_interest|resolved_entrances', 'points_of_interest|resolved_main_entrance_coordinate'])
+        ->and($captured['points_of_interest|resolved_entrances']($entry, 'stored'))->toHaveCount(1)
+        ->and($captured['points_of_interest|resolved_main_entrance_coordinate']($entry, 'stored'))->toBe(['lat' => 1.0, 'lng' => 2.0]);
 });

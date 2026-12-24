@@ -61,6 +61,9 @@ function facParkMutEntry(
     return $entry;
 }
 
+// Serve the collection under its own handle only, so each test reads one registration
+beforeEach(fn () => config()->set('aether-campus.legacy_handle_fallback', false));
+
 it('registers six parking computeds on both consumer collections', function (): void {
     $registrar = new FacilitiesInheritedParkingComputedsRegistrar(
         new FacilityInheritedParkingService
@@ -84,7 +87,7 @@ it('registers six parking computeds on both consumer collections', function (): 
         'resolved_parking_validated',
     ];
 
-    foreach (['facilities'] as $collection) {
+    foreach (['points_of_interest'] as $collection) {
         foreach ($handles as $handle) {
             expect($captured)->toHaveKey("{$collection}|{$handle}");
         }
@@ -101,7 +104,7 @@ it('wires each parking computed through the real service', function (): void {
     $captured = [];
     Collection::shouldReceive('computed')->andReturnUsing(
         function (string $collection, string $handle, callable $callback) use (&$captured): void {
-            if ($collection === 'facilities') {
+            if ($collection === 'points_of_interest') {
                 $captured[$handle] = $callback;
             }
         }
