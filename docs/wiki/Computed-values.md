@@ -32,6 +32,15 @@ A reference cycle in the chain ends the walk with `null` instead of looping.
 
 An overridden instructions or directions value is returned even when no parking entity resolves, so gate their output on a non-null `resolved_parking_facility`.
 
+## Points of interest
+
+| Handle | Returns | Effect |
+| --- | --- | --- |
+| `resolved_coordinate` | `?array` | The `lat`, `lng` and, when stored, `zoom` of the place: its own `map` point, otherwise the `map` point of its building (the main entrance). |
+| `resolved_coordinate_source` | `?string` | `own`, `building` or `missing`. |
+
+Both are `null` on every entry that is not a `point_of_interest`. A point counts only when it has a numeric `lat` and `lng`. A place with neither its own point nor a building with one resolves to no coordinate and the source `missing`, which the Control Panel shows in the read-only Computed tab so an editor can fix it.
+
 ## Reverse references
 
 | Handle | Returns | Effect |

@@ -9,11 +9,13 @@ use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedAddressComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedParkingComputedsRegistrar;
+use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesPointOfInterestComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesReverseReferenceComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedAddressService;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedParkingService;
+use UAMSWeb\Aether\Campus\Taxonomies\PointOfInterestCategoryTaxonomy;
 
 /**
  * Service provider for the add-on.
@@ -94,8 +96,13 @@ class ServiceProvider extends AddonServiceProvider
         // Serve the facilities blueprints as the collection's own, with their handles unchanged
         Blueprint::addNamespace('collections.facilities', self::collectionBlueprintPath('facilities'));
 
+        // Serve the points-of-interest category term blueprints and make sure the taxonomy exists
+        Blueprint::addNamespace('taxonomies.'.PointOfInterestCategoryTaxonomy::HANDLE, PointOfInterestCategoryTaxonomy::blueprintPath());
+        $this->app->make(PointOfInterestCategoryTaxonomy::class)->ensureExists();
+
         $this->app->make(FacilitiesInheritedAddressComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesInheritedParkingComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesReverseReferenceComputedsRegistrar::class)->register();
+        $this->app->make(FacilitiesPointOfInterestComputedsRegistrar::class)->register();
     }
 }

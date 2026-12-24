@@ -1,0 +1,110 @@
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              required: true
+              validate:
+                - required
+              display: Title
+              instructions: 'The name people look for, such as "Main Entrance, Outpatient Center" or "Accessible Restroom, Level 2".'
+              localizable: false
+          -
+            handle: short_description
+            field:
+              type: textarea
+              display: 'Short Description'
+              instructions: 'One or two sentences that tell a visitor what is here and how to recognize it.'
+              character_limit: 300
+              localizable: true
+          -
+            handle: search_keywords
+            field:
+              type: list
+              display: 'Search Keywords'
+              instructions: 'Other words people use for this place, one per line (for example "pharmacy" and "drugstore").'
+              localizable: true
+          -
+            handle: category
+            field:
+              type: terms
+              taxonomies:
+                - point_of_interest_categories
+              mode: select
+              max_items: 1
+              create: false
+              display: Category
+              instructions: 'The group this place belongs to, such as Clinics, Services, Parking, Entrances, Restrooms or Transit.'
+              validate:
+                - required
+              localizable: false
+      -
+        display: Location
+        fields:
+          -
+            handle: building
+            field:
+              type: entries
+              collections:
+                - facilities
+              query_scopes:
+                - entries_by_blueprint_building
+              max_items: 1
+              create: false
+              select_across_sites: true
+              display: Building
+              instructions: 'The building this place is in, if any. A place with no map point of its own uses the main entrance point of this building.'
+              localizable: false
+          -
+            handle: floor_label
+            field:
+              type: text
+              display: 'Floor Label'
+              instructions: 'How the floor is named on signs, such as "Level 2" or "Ground Floor".'
+              localizable: false
+          -
+            handle: map
+            field: aether-shared::uamsweb_common_address.map
+            config:
+              display: 'GPS Location of This Place'
+              instructions: 'Optional. Leave it empty to use the main entrance point of the building above.'
+          -
+            handle: accessibility_notes
+            field:
+              type: textarea
+              display: 'Accessibility Notes'
+              instructions: 'Step-free access, automatic doors, elevator or other details a visitor with a mobility need should know.'
+              localizable: true
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          -
+            handle: slug
+            field:
+              type: slug
+              required: true
+              validate:
+                - required
+                - 'max:200'
+              localizable: false
+  computed:
+    display: Computed
+    sections:
+      -
+        fields:
+          -
+            handle: resolved_coordinate_source
+            field:
+              type: text
+              display: 'Coordinate Source'
+              instructions: 'Read-only. "own" when this place has its own map point, "building" when it uses its building''s main entrance point, "missing" when neither exists and the place cannot be placed on a map.'
+              visibility: computed
+              localizable: false
+title: 'Point of Interest'

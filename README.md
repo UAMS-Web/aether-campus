@@ -5,7 +5,8 @@ Facilities, buildings and parking for UAMS Statamic sites, with address and park
 ## What it provides
 
 - The `facilities` collection's five blueprints (`building`, `building_complex`, `building_division`, `parking_division`, `parking_facility`), served as `collections.facilities.<blueprint>` with every handle unchanged.
-- Computed values on `facilities`: the resolved street address, the resolved parking values, and the reverse references (`areas_served_for_parking`, `contained_locations`).
+- A sixth `facilities` blueprint, `point_of_interest`, for places that are not buildings (a clinic entrance, a pharmacy, a lobby desk, an accessible restroom, a bus stop), and the `point_of_interest_categories` taxonomy that groups them. Both handles are stable: stored entries and terms refer to them. The add-on creates the taxonomy when the host has none and its taxonomy directory is writable; otherwise the host adds `content/taxonomies/point_of_interest_categories.yaml` itself.
+- Computed values on `facilities`: the resolved street address, the resolved parking values, the resolved coordinate of a point of interest (`resolved_coordinate`, `resolved_coordinate_source`), and the reverse references (`areas_served_for_parking`, `contained_locations`).
 - Two interfaces for other add-ons, bound in the container:
   - `UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress`: `resolveStreetAddress`, `resolveCity`, `resolveState` and `resolvePostalCode`, each taking an `Entry` and returning `?string`.
   - `UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking`: `resolveParkingFacility` (`?Entry`), `resolveParkingFacilityName` (`?string`), `resolveParkingInstructions` and `resolveDirectionsFromParking` (`mixed`), and `resolveParkingFree` and `resolveParkingValidated` (`?bool`).

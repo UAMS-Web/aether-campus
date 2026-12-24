@@ -33,6 +33,8 @@ it('registers every facilities computed value when the add-on boots', function (
     expect($handles)->toBe([
         'areas_served_for_parking',
         'contained_locations',
+        'resolved_coordinate',
+        'resolved_coordinate_source',
         'resolved_directions_from_parking',
         'resolved_parking_facility',
         'resolved_parking_facility_name',

@@ -26,7 +26,7 @@ it('resolves each facilities blueprint through the collections.facilities namesp
     // Expect a blueprint carrying the requested handle
     expect($blueprint)->not->toBeNull()
         ->and($blueprint?->handle())->toBe($handle);
-})->with(['building', 'building_complex', 'building_division', 'parking_division', 'parking_facility']);
+})->with(['building', 'building_complex', 'building_division', 'parking_division', 'parking_facility', 'point_of_interest']);
 
 /**
  * Collect every field handle declared in a blueprint's tabs, sections and fields.
@@ -68,4 +68,4 @@ it('serves the fields the YAML defines on each resolved blueprint', function (st
     // Expect every declared handle to be served
     expect($declared)->not->toBeEmpty()
         ->and(array_diff($declared, $served))->toBe([]);
-})->with(['building', 'building_complex', 'building_division', 'parking_division', 'parking_facility']);
+})->with(['building', 'building_complex', 'building_division', 'parking_division', 'parking_facility', 'point_of_interest']);

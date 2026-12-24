@@ -1,0 +1,38 @@
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        fields:
+          -
+            handle: title
+            field:
+              type: text
+              required: true
+              validate:
+                - required
+              display: Title
+              instructions: 'The name of the group, such as "Clinics", "Services", "Parking", "Entrances", "Restrooms" or "Transit".'
+              localizable: true
+          -
+            handle: description
+            field:
+              type: textarea
+              display: Description
+              instructions: 'Optional. What kind of places belong in this group.'
+              localizable: true
+  sidebar:
+    display: Sidebar
+    sections:
+      -
+        fields:
+          -
+            handle: slug
+            field:
+              type: slug
+              required: true
+              validate:
+                - required
+                - 'max:200'
+              localizable: false
+title: 'Point of Interest Category'

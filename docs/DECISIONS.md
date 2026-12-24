@@ -75,3 +75,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping the four flat fields; reading both shapes, which would keep two stored forms alive; giving a parking area a full address, which would change what it inherits.
 
 **Companion.** UAMS-Web/aether-campus#124
+
+---
+
+## 2026-12-24: Points of interest live in `facilities` with a taxonomy the add-on creates (UAMS-Web/aether-campus#136)
+
+**Decision.** `point_of_interest` is a sixth blueprint in the `facilities` collection, with the handle unchanged and no new collection. Its categories are terms of the `point_of_interest_categories` taxonomy, whose term blueprint is served under `taxonomies.point_of_interest_categories`. The add-on creates the taxonomy at boot when the host has none and the taxonomy directory is writable. The coordinate of a place is its own `map` point, otherwise its building's `map` (the main entrance), computed as `resolved_coordinate`.
+
+**Why.** The wayfinding add-on reads one content model, and a host should need nothing beyond requiring the add-on. Statamic keeps taxonomies as host content files with no runtime registration, so creating the file is the only way to meet that.
+
+**Rejected.** A separate collection: the ticket keeps the handle and defers any rename. Requiring the host to add the taxonomy file: a host edit beyond requiring the add-on. Writing the file regardless of permissions: a read-only deployment would fail to boot, so a directory that is not writable is skipped and the host adds the file.
+
+**Companion.** UAMS-Web/aether-campus#136
