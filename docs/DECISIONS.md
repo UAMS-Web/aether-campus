@@ -99,3 +99,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Entrances as entries linked to a building: a seventh blueprint and a second lookup for every route, and an entrance could outlive its building. A boolean for step-free access: it cannot say "not checked", and an unchecked entrance would read as inaccessible or, worse, accessible. A tag filter that treats an unrecognized value as no filter: a typo would list every entrance as step-free.
 
 **Companion.** UAMS-Web/aether-campus#137
+
+---
+
+## 2026-12-24: Pedestrian exits are a grid on the parking blueprints (UAMS-Web/aether-campus#145)
+
+**Decision.** A parking facility and a parking area store where people leave on foot in a `pedestrian_exits` grid: name, point, step-free access and automatic door, with the same `yes`, `no` or `unknown` values and `unknown` default as a building's entrances. The list is computed on read as `resolved_pedestrian_exits`, ordered step-free first, then unknown, then not step-free, with the stored order kept in a group, and is `null` on every other blueprint. The entry's own `map` keeps its meaning, where vehicles enter, and its instructions say so.
+
+**Why.** A walking route that starts at a parking structure needs the pedestrian exit, which is not the vehicle entrance the single `map` point records. The grid mirrors the building entrances grid (#137), so a consumer reads both the same way, and it adds no blueprint and leaves every existing handle unchanged.
+
+**Rejected.** Reusing the building `entrances` service for parking: it is tied to the `building` blueprint, its main-entrance flag and fallback to the building point have no parking meaning, and widening it would have touched code already pinned by mutation tests. Pedestrian exits as entries linked to the parking entry: a seventh blueprint and a second lookup, and an exit could outlive its parking entry. Changing the meaning of `map`: stored points would silently move from vehicle entrance to pedestrian exit.
+
+**Companion.** UAMS-Web/aether-campus#145
