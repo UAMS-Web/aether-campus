@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\File;
 use Statamic\Facades\Addon;
 use Statamic\Facades\Collection;
+use Statamic\Stache\Stache;
+use Statamic\Stache\Stores\TaxonomiesStore;
 use UAMSWeb\Aether\Campus\ServiceProvider;
 
 /**
@@ -43,4 +46,24 @@ it('registers every facilities computed value when the add-on boots', function (
         'resolved_parking_validated',
         'resolved_street_address',
     ]);
+});
+
+it('creates the points-of-interest category taxonomy when it boots over a writable taxonomy directory', function (): void {
+    // Point the taxonomy store at a directory of its own, so no worker shares it
+    $directory = sys_get_temp_dir().'/aether-campus-boot-'.uniqid('', true);
+    mkdir($directory);
+
+    try {
+        /** @var TaxonomiesStore $store */
+        $store = app(Stache::class)->store('taxonomies');
+        $store->directory($directory);
+
+        // Boot the add-on again over that directory
+        new ServiceProvider(app())->bootAddon();
+
+        // Expect the taxonomy file under its stable handle
+        expect($directory.'/point_of_interest_categories.yaml')->toBeFile();
+    } finally {
+        File::deleteDirectory($directory);
+    }
 });

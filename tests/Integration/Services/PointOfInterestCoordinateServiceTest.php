@@ -68,8 +68,9 @@ it('accepts a building id stored as a string and leaves out a zoom that is not a
     expect((new PointOfInterestCoordinateService)->resolveCoordinate($place))->toBe(['lat' => 1.0, 'lng' => 2.0]);
 });
 
-it('resolves to no coordinate and the missing source when neither point exists', function (mixed $building): void {
-    EntryFacade::shouldReceive('find')->andReturn(null);
+it('looks up no building when none is usable, and resolves to no coordinate and the missing source', function (mixed $building): void {
+    // Expect no lookup at all for a value that is not a usable id
+    EntryFacade::shouldReceive('find')->never();
     $place = poiEntry('point_of_interest', ['map' => null, 'building' => $building]);
     $service = new PointOfInterestCoordinateService;
 
@@ -79,8 +80,18 @@ it('resolves to no coordinate and the missing source when neither point exists',
     'no building' => [null],
     'an empty building list' => [[]],
     'a blank id' => [''],
-    'a building id that does not load' => [['gone']],
+    'a blank id in a list' => [['']],
+    'an id that is not a string' => [7],
 ]);
+
+it('resolves to no coordinate when the building id does not load', function (): void {
+    EntryFacade::shouldReceive('find')->with('gone')->andReturn(null);
+    $place = poiEntry('point_of_interest', ['map' => null, 'building' => ['gone']]);
+    $service = new PointOfInterestCoordinateService;
+
+    expect($service->resolveCoordinate($place))->toBeNull()
+        ->and($service->resolveSource($place))->toBe('missing');
+});
 
 it('reports the missing source when the building has no point either', function (): void {
     $building = poiEntry('building', ['map' => null]);

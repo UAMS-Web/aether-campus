@@ -176,10 +176,10 @@ it('creates the category taxonomy when the host has none and keeps an existing o
         $file = $directory.'/'.PointOfInterestCategoryTaxonomy::HANDLE.'.yaml';
         expect($file)->toBeFile();
 
-        // Expect a second call to leave the file as it was
-        $before = file_get_contents($file);
+        // Edit the file as a host would, then expect a second call to leave that edit alone
+        file_put_contents($file, "title: 'Host edited'\n");
         new PointOfInterestCategoryTaxonomy()->ensureExists();
-        expect(file_get_contents($file))->toBe($before);
+        expect(file_get_contents($file))->toBe("title: 'Host edited'\n");
     } finally {
         File::deleteDirectory($directory);
     }
