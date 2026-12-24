@@ -15,6 +15,10 @@ Facilities, buildings and parking for UAMS Statamic sites, with address and park
 
 The add-on reaches the `clinical_locations` collection by handle only and works without it.
 
+## Companion add-on
+
+[`uams-web/aether-campus-wayfinding`](https://github.com/UAMS-Web/aether-campus-wayfinding) builds a campus map, a place directory and routes on the buildings and parking stored here. It requires this add-on; this add-on does not require it, and nothing here assumes it is installed. Buildings, addresses, parking, building entrances and the point-of-interest blueprint live here. The map, the place directory and routes live in the wayfinding add-on. Composer lists it under `suggest`.
+
 ## Requirements
 
 - PHP 8.4 or later
