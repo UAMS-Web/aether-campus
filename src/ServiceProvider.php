@@ -7,6 +7,8 @@ namespace UAMSWeb\Aether\Campus;
 use Illuminate\Contracts\Foundation\Application;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
+use Statamic\Tags\Tags;
+use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesEntranceComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedAddressComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedParkingComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesPointOfInterestComputedsRegistrar;
@@ -15,6 +17,7 @@ use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedAddressService;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedParkingService;
+use UAMSWeb\Aether\Campus\Tags\CampusTags;
 use UAMSWeb\Aether\Campus\Taxonomies\PointOfInterestCategoryTaxonomy;
 
 /**
@@ -41,6 +44,13 @@ class ServiceProvider extends AddonServiceProvider
     protected $vite;
 
     /**
+     * The Antlers tags the add-on registers, set in the constructor for the reason `$vite` is.
+     *
+     * @var list<class-string<Tags>>
+     */
+    protected $tags;
+
+    /**
      * Set the Vite build of the Control Panel assets.
      *
      * @param  Application  $app  The application the provider belongs to.
@@ -48,6 +58,9 @@ class ServiceProvider extends AddonServiceProvider
     public function __construct($app)
     {
         parent::__construct($app);
+
+        // Register the `campus` tag
+        $this->tags = [CampusTags::class];
 
         // Point Vite at the Control Panel entries and their committed build directory
         $this->vite = [
@@ -104,5 +117,6 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->make(FacilitiesInheritedParkingComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesReverseReferenceComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesPointOfInterestComputedsRegistrar::class)->register();
+        $this->app->make(FacilitiesEntranceComputedsRegistrar::class)->register();
     }
 }

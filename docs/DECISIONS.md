@@ -87,3 +87,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** A separate collection: the ticket keeps the handle and defers any rename. Requiring the host to add the taxonomy file: a host edit beyond requiring the add-on. Writing the file regardless of permissions: a read-only deployment would fail to boot, so a directory that is not writable is skipped and the host adds the file.
 
 **Companion.** UAMS-Web/aether-campus#136
+
+---
+
+## 2026-12-24: Building entrances are a grid on the `building` blueprint (UAMS-Web/aether-campus#137)
+
+**Decision.** A building stores its entrances in an `entrances` grid: name, point, main flag, step-free access, automatic door, how the door opens, hours note and arrival description. `step_free` and `automatic_door` store `yes`, `no` or `unknown`, and anything missing or unrecognized reads as `unknown`. The list is computed on read as `resolved_entrances`, ordered step-free first, then unknown, then not step-free, main entrances ahead within each group. The main entrance point, `resolved_main_entrance_coordinate`, is the first main entrance with a point, otherwise the building's `map`, and `point_of_interest` coordinates fall back to it. The `campus:entrances` tag returns the list for a building by entry id.
+
+**Why.** The ticket's acceptance criteria put the fields on the building's own blueprint, and a grid keeps an entrance with its building, adds no blueprint and leaves every existing handle unchanged.
+
+**Rejected.** Entrances as entries linked to a building: a seventh blueprint and a second lookup for every route, and an entrance could outlive its building. A boolean for step-free access: it cannot say "not checked", and an unchecked entrance would read as inaccessible or, worse, accessible. A tag filter that treats an unrecognized value as no filter: a typo would list every entrance as step-free.
+
+**Companion.** UAMS-Web/aether-campus#137
