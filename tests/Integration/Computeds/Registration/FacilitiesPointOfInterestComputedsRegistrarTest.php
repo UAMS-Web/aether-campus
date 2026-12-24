@@ -7,6 +7,7 @@ use Statamic\Entries\Entry;
 use Statamic\Facades\Collection;
 use Statamic\Fields\Blueprint;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesPointOfInterestComputedsRegistrar;
+use UAMSWeb\Aether\Campus\Services\BuildingEntranceService;
 use UAMSWeb\Aether\Campus\Services\PointOfInterestCoordinateService;
 
 uses(MockeryPHPUnitIntegration::class);
@@ -32,7 +33,7 @@ it('registers both computeds on facilities and delegates each to the service', f
     $entry->shouldReceive('blueprint')->andReturn($blueprint);
     $entry->shouldReceive('get')->with('map')->andReturn(['lat' => 1.0, 'lng' => 2.0]);
 
-    new FacilitiesPointOfInterestComputedsRegistrar(new PointOfInterestCoordinateService)->register();
+    new FacilitiesPointOfInterestComputedsRegistrar(new PointOfInterestCoordinateService(new BuildingEntranceService))->register();
 
     // Expect exactly the two handles, each ignoring the stored value
     expect(array_keys($captured))->toBe(['facilities|resolved_coordinate', 'facilities|resolved_coordinate_source'])

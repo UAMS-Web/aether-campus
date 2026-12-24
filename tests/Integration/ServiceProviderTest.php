@@ -39,6 +39,8 @@ it('registers every facilities computed value when the add-on boots', function (
         'resolved_coordinate',
         'resolved_coordinate_source',
         'resolved_directions_from_parking',
+        'resolved_entrances',
+        'resolved_main_entrance_coordinate',
         'resolved_parking_facility',
         'resolved_parking_facility_name',
         'resolved_parking_free',
