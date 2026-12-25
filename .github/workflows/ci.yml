@@ -95,6 +95,9 @@ jobs:
       # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s
       # engine-strict enforces, so `npm ci` refuses to run without this.
       npm-version: ^11.10.0
+      # Raises statamic/cms and its dependencies to the newest versions the constraint allows, in the
+      # runner only, then runs the static analysis and the tests (UAMS-Web/aether-campus#157).
+      compatibility-highest: true
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
