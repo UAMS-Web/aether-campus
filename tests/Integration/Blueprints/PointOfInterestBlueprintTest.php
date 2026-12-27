@@ -202,10 +202,12 @@ it('writes nothing when the taxonomy directory does not exist', function (): voi
 it('logs one warning naming the handle and the directory when the taxonomy cannot be created (#178)', function (): void {
     $directory = sys_get_temp_dir().'/aether-campus-missing-'.uniqid('', true);
     poiTaxonomyStore()->directory($directory);
+    // The store keeps the directory with a trailing slash, so read back what it holds
+    $stored = poiTaxonomyStore()->directory();
     Log::shouldReceive('warning')
         ->once()
         ->withArgs(fn (string $message, array $context): bool => str_contains($message, 'not created')
-            && $context === ['taxonomy' => PointOfInterestCategoryTaxonomy::HANDLE, 'directory' => $directory]);
+            && $context === ['taxonomy' => PointOfInterestCategoryTaxonomy::HANDLE, 'directory' => $stored]);
 
     new PointOfInterestCategoryTaxonomy()->ensureExists();
 });
