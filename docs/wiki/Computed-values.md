@@ -74,7 +74,10 @@ It is `null` on every entry that is not a `parking_facility` or a `parking_divis
 | --- | --- | --- |
 | `areas_served_for_parking` | entries | Published `clinical_locations` and `points_of_interest` entries whose `parking_facility` names this facility directly. |
 | `contained_locations` | entries | Published `clinical_locations` entries whose `facility` field names this facility. |
+| `coterminous_location` | entry or `null` | The published `clinical_locations` entry whose `coterminous_facility` field names this building: the clinical location that is the same place as the building. |
 
-`areas_served_for_parking` counts direct references only: an entry that merely inherits parking from another facility is not listed. Draft entries are left out of both. When the `clinical_locations` collection does not exist, `contained_locations` is empty.
+`areas_served_for_parking` counts direct references only: an entry that merely inherits parking from another facility is not listed. Draft entries are left out of all three. When the `clinical_locations` collection does not exist, `contained_locations` is empty.
+
+`coterminous_location` is `null` when no published location names the building, and when the host has no `clinical_locations` collection. A location that names the building only in `coterminous_facility` is not in `contained_locations`, which reads `facility` alone. When two published locations name the same building, one entry is still returned, and it is the same one on every read: the location whose title sorts first, ignoring case, with the lower entry id winning a tie. Nothing is stored on the building.
 
 A computed value is registered on the whole `points_of_interest` collection, so it exists on an entry of any blueprint, but it returns a useful answer only where the blueprint carries the fields it reads.
