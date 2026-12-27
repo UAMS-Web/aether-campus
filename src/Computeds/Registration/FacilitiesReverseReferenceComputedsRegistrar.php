@@ -10,9 +10,9 @@ use UAMSWeb\Aether\Campus\Computeds\Reverse\FacilitiesReverseReferenceComputedVa
 
 /**
  * Registers the `points_of_interest` reverse-reference computeds (#1372):
- * `areas_served_for_parking`, `contained_locations` and `coterminous_location` — the areas
+ * `areas_served_for_parking`, `contained_locations` and `coterminous_location`: the areas
  * that name this facility for parking, the locations contained within it, and the one
- * location that is the same place as it (#166) — derived on read by
+ * location that is the same place as it (#166). Each is derived on read by
  * {@see FacilitiesReverseReferenceComputedValues} (no stored back-reference).
  */
 final readonly class FacilitiesReverseReferenceComputedsRegistrar
