@@ -200,6 +200,18 @@ it('uses the first main entrance that has a point as the main entrance coordinat
         ->and($service->mainEntrancePoint($building))->toBe(['lat' => 2.0, 'lng' => 3.0, 'zoom' => 17]);
 });
 
+it('reads an entrance point and a building point stored as `lat, lng` text', function (): void {
+    $withEntrance = entranceEntry('building', [
+        'map' => '1, 1',
+        'entrances' => [entranceRow('main', ['is_main' => true, 'map' => '34.74828, -92.32145'])],
+    ]);
+    $withoutEntrance = entranceEntry('building', ['map' => '34.7, -92.3', 'entrances' => null]);
+    $service = new BuildingEntranceService;
+
+    expect($service->resolveMainEntranceCoordinate($withEntrance))->toBe(['lat' => 34.74828, 'lng' => -92.32145])
+        ->and($service->resolveMainEntranceCoordinate($withoutEntrance))->toBe(['lat' => 34.7, 'lng' => -92.3]);
+});
+
 it('falls back to the building map point when no main entrance has a point', function (mixed $entrances): void {
     $building = entranceEntry('building', ['map' => ['lat' => 1, 'lng' => 2], 'entrances' => $entrances]);
 

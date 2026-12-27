@@ -105,6 +105,14 @@ it('normalizes every attribute of an exit, keeping its row id', function (): voi
     ]]);
 });
 
+it('reads an exit point stored as `lat, lng` text', function (): void {
+    $entry = exitEntry('parking_facility', ['pedestrian_exits' => [exitRow('A', ['map' => '34.74828, -92.32145'])]]);
+
+    $exit = (new ParkingPedestrianExitService)->resolveExits($entry)[0] ?? [];
+
+    expect($exit['map'] ?? null)->toBe(['lat' => 34.74828, 'lng' => -92.32145]);
+});
+
 it('reads a missing or damaged value as unknown, empty or without a point', function (mixed $stored): void {
     $entry = exitEntry('parking_facility', ['pedestrian_exits' => [[
         'id' => $stored,
