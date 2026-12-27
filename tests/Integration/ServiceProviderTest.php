@@ -36,6 +36,7 @@ it('registers every points_of_interest computed value when the add-on boots', fu
     expect($handles)->toBe([
         'areas_served_for_parking',
         'contained_locations',
+        'coterminous_location',
         'resolved_coordinate',
         'resolved_coordinate_source',
         'resolved_directions_from_parking',
