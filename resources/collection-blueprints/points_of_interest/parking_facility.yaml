@@ -38,6 +38,7 @@ tabs:
                 schema_object: 'equals empty'
               validate:
                 - required
+                - sometimes
               localizable: false
           -
             handle: alternate_name
