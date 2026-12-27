@@ -6,16 +6,27 @@ namespace UAMSWeb\Aether\Campus\Support;
 
 /**
  * Narrows a stored `map` field value to a coordinate.
+ *
+ * A stored value is the array form the `gps` fieldtype writes, or the `lat, lng` text an
+ * entry keeps until it is next saved; both resolve to the same point.
  */
 final class MapPoint
 {
     /**
      * Narrow a stored map value to a point with numeric `lat` and `lng`, or null.
      *
+     * Text is read as `lat, lng`: two comma-separated numbers, with whitespace allowed around
+     * the comma and the numbers, as the `gps` fieldtype reads it. Any other text is no point.
+     *
      * @return array{lat: float, lng: float, zoom?: int|float}|null
      */
     public static function fromStored(mixed $value): ?array
     {
+        // Read `lat, lng` text as the array form it stands for
+        if (is_string($value)) {
+            $value = self::fromText($value);
+        }
+
         // A point is an array carrying numeric latitude and longitude
         if (
             ! is_array($value)
@@ -34,5 +45,22 @@ final class MapPoint
         }
 
         return $point;
+    }
+
+    /**
+     * Split `lat, lng` text into the array form, or null when it is not exactly two parts.
+     *
+     * @return array{lat: string, lng: string}|null
+     */
+    private static function fromText(string $text): ?array
+    {
+        // Split on the comma; a value is two parts, latitude then longitude
+        $parts = explode(',', $text);
+
+        if (count($parts) !== 2) {
+            return null;
+        }
+
+        return ['lat' => $parts[0], 'lng' => $parts[1]];
     }
 }
