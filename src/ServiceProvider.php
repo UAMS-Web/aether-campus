@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Campus;
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Event;
+use Statamic\Events\EntryDeleted;
+use Statamic\Events\EntrySaved;
 use Statamic\Facades\Blueprint;
 use Statamic\Providers\AddonServiceProvider;
 use Statamic\Tags\Tags;
@@ -14,6 +17,7 @@ use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesInheritedParkingCompu
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesPedestrianExitComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesPointOfInterestComputedsRegistrar;
 use UAMSWeb\Aether\Campus\Computeds\Registration\FacilitiesReverseReferenceComputedsRegistrar;
+use UAMSWeb\Aether\Campus\Computeds\Reverse\ReverseEntryReferenceResolver;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityAddress;
 use UAMSWeb\Aether\Campus\Contracts\ResolvesFacilityParking;
 use UAMSWeb\Aether\Campus\Services\FacilityInheritedAddressService;
@@ -122,5 +126,10 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->make(FacilitiesPointOfInterestComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesEntranceComputedsRegistrar::class)->register();
         $this->app->make(FacilitiesPedestrianExitComputedsRegistrar::class)->register();
+
+        // A saved or deleted entry can change what references what, so drop the reverse indexes of this request
+        Event::listen([EntrySaved::class, EntryDeleted::class], static function (): void {
+            ReverseEntryReferenceResolver::forget();
+        });
     }
 }

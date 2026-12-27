@@ -3,12 +3,16 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Facade;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Statamic\Contracts\Entries\EntryRepository;
+use Statamic\Entries\EntryCollection;
 use Statamic\Facades\Blink;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\Campus\Computeds\Reverse\ReverseEntryReferenceResolver;
+
+uses(MockeryPHPUnitIntegration::class);
 
 /*
 |--------------------------------------------------------------------------
@@ -255,6 +259,52 @@ it('returns an empty set (and no query) for a null or empty target id', function
     Facade::clearResolvedInstance(EntryRepository::class);
 })->group('serial');
 
+it('reads the source entries once for every target of the same reverse (#176)', function (): void {
+    $first = Mockery::mock(Statamic\Entries\Entry::class);
+    $first->shouldReceive('get')->with(REV_PROBE_FIELD)->andReturn(['zz-one', 'zz-two']);
+    $second = Mockery::mock(Statamic\Entries\Entry::class);
+    $second->shouldReceive('get')->with(REV_PROBE_FIELD)->andReturn('zz-one');
+
+    $builder = Mockery::mock(EntryQueryBuilder::class);
+    $builder->shouldReceive('whereIn')->once();
+    $builder->shouldReceive('whereStatus')->once();
+    $builder->shouldReceive('get')->once()->andReturn(new EntryCollection([$first, $second]));
+    Entry::shouldReceive('query')->once()->andReturn($builder);
+
+    $resolver = app(ReverseEntryReferenceResolver::class);
+
+    // Each target gets its own entries, in the order the query returned them
+    expect($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-one')->all())->toBe([$first, $second])
+        ->and($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-two')->all())->toBe([$first])
+        ->and($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-none')->all())->toBe([]);
+
+    // Restore the real facade so the suite teardown can query entries.
+    app()->forgetInstance(EntryRepository::class);
+    Facade::clearResolvedInstance(EntryRepository::class);
+})->group('serial');
+
+it('lists an entry once when a nested value names the same target twice (#176)', function (): void {
+    revMakeNestedEntry(REV_COLLECTION_A, 'twice', ['writer' => ['zz-twice'], 'editor' => ['zz-twice']]);
+
+    $resolved = app(ReverseEntryReferenceResolver::class)
+        ->resolveNested(REV_COLLECTION_A, REV_NESTED_PROBE_FIELD, 'zz-twice');
+
+    expect(revSlugs($resolved))->toBe([REV_PREFIX.'twice']);
+})->group('serial');
+
+it('reads the entries again after one is saved or deleted (#176)', function (): void {
+    $resolver = app(ReverseEntryReferenceResolver::class);
+    expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-late')))->toBe([]);
+
+    // Saved after the index was built, and for a target not asked about yet and one already asked about
+    $entry = revMakeEntry(REV_COLLECTION_A, 'late', ['zz-late', 'zz-later']);
+    expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-later')))->toBe([REV_PREFIX.'late'])
+        ->and(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-late')))->toBe([REV_PREFIX.'late']);
+
+    $entry->delete();
+    expect(revSlugs($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-late')))->toBe([]);
+})->group('serial');
+
 it('resolveNested matches an id nested anywhere inside a group value, spanning roles', function (): void {
     $targetId = 'zz-nested-person';
 
@@ -322,30 +372,21 @@ it('unions multiple nested fields, matching an id nested under a replicator fiel
     expect(revSlugs($resolved))->toBe([REV_PREFIX.'segment-credit']);
 })->group('serial');
 
-it('memoizes the reverse set per request (one Stache query for repeated reads)', function (): void {
-    $targetId = 'zz-memo-target';
-    revMakeEntry(REV_COLLECTION_A, 'memo', $targetId);
+it('memoizes the index per request (one Stache query for repeated reads)', function (): void {
+    $builder = Mockery::mock(EntryQueryBuilder::class);
+    $builder->shouldReceive('whereIn')->once();
+    $builder->shouldReceive('whereStatus')->once();
+    $builder->shouldReceive('get')->once()->andReturn(new EntryCollection);
+    Entry::shouldReceive('query')->once()->andReturn($builder);
 
     $resolver = app(ReverseEntryReferenceResolver::class);
 
-    $first = $resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId);
+    expect($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-memo-target')->all())->toBe([])
+        ->and($resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, 'zz-memo-target')->all())->toBe([]);
 
-    // Delete the underlying entry; a re-query would now return empty, but the
-    // memoized set for this request must still hold the original result.
-    /** @var EntryQueryBuilder $query */
-    $query = Entry::query();
-    $query->where('collection', REV_COLLECTION_A);
-
-    /** @var Illuminate\Support\Collection<int, Statamic\Entries\Entry> $entries */
-    $entries = $query->get();
-    $entries
-        ->filter(fn (Statamic\Entries\Entry $entry): bool => $entry->slug() === REV_PREFIX.'memo')
-        ->each(fn (Statamic\Entries\Entry $entry) => $entry->delete());
-
-    $second = $resolver->resolve(REV_COLLECTION_A, REV_PROBE_FIELD, $targetId);
-
-    expect(revSlugs($first))->toBe([REV_PREFIX.'memo'])
-        ->and(revSlugs($second))->toBe([REV_PREFIX.'memo']);
+    // Restore the real facade so the suite teardown can query entries.
+    app()->forgetInstance(EntryRepository::class);
+    Facade::clearResolvedInstance(EntryRepository::class);
 })->group('serial');
 
 it('excludes draft pointing entries from a nested reverse by default', function (): void {
