@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Taxonomy;
@@ -193,4 +194,34 @@ it('writes nothing when the taxonomy directory does not exist', function (): voi
     new PointOfInterestCategoryTaxonomy()->ensureExists();
 
     expect($directory)->not->toBeDirectory();
+});
+
+it('logs one warning naming the handle and the directory when the taxonomy cannot be created (#178)', function (): void {
+    $directory = sys_get_temp_dir().'/aether-campus-missing-'.uniqid('', true);
+    poiTaxonomyStore()->directory($directory);
+    Log::spy();
+
+    new PointOfInterestCategoryTaxonomy()->ensureExists();
+
+    Log::shouldHaveReceived('warning')
+        ->once()
+        ->withArgs(fn (string $message, array $context): bool => str_contains($message, 'not created')
+            && $context === ['taxonomy' => PointOfInterestCategoryTaxonomy::HANDLE, 'directory' => $directory]);
+});
+
+it('logs nothing when the taxonomy is created or already exists (#178)', function (): void {
+    $directory = sys_get_temp_dir().'/aether-campus-taxonomies-'.uniqid('', true);
+    mkdir($directory);
+    poiTaxonomyStore()->directory($directory);
+    Log::spy();
+
+    try {
+        // Created on the first call, found on the second
+        new PointOfInterestCategoryTaxonomy()->ensureExists();
+        new PointOfInterestCategoryTaxonomy()->ensureExists();
+
+        Log::shouldNotHaveReceived('warning');
+    } finally {
+        File::deleteDirectory($directory);
+    }
 });
