@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Campus\Taxonomies;
 
+use Illuminate\Support\Facades\Log;
 use Statamic\Facades\Taxonomy;
 use Statamic\Stache\Stache;
 use Statamic\Stache\Stores\TaxonomiesStore;
@@ -33,7 +34,7 @@ final class PointOfInterestCategoryTaxonomy
      *
      * A host that already has a taxonomy file under the handle keeps it untouched. Nothing
      * is written when the host's taxonomy directory is not writable, so a read-only
-     * deployment boots; the host then creates the file itself.
+     * deployment boots and logs a warning; the host then creates the file itself.
      */
     public function ensureExists(): void
     {
@@ -47,6 +48,12 @@ final class PointOfInterestCategoryTaxonomy
         $store = app(Stache::class)->store('taxonomies');
         $directory = $store->directory();
         if (! is_dir($directory) || ! is_writable($directory)) {
+            // Say so, because nothing else shows that the category field has no taxonomy behind it (#178)
+            Log::warning(
+                'The point of interest categories taxonomy was not created: the taxonomies directory is missing or not writable. Create the directory or make it writable, or add the taxonomy file to the deployment.',
+                ['taxonomy' => self::HANDLE, 'directory' => $directory]
+            );
+
             return;
         }
 
