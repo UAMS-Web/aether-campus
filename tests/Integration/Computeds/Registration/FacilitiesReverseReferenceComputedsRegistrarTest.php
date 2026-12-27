@@ -21,6 +21,7 @@ covers(FacilitiesReverseReferenceComputedsRegistrar::class);
 const FACILITIES_REVERSE_HANDLES = [
     'areas_served_for_parking',
     'contained_locations',
+    'coterminous_location',
 ];
 
 // Serve the collection under its own handle only, so each test reads one registration
@@ -31,7 +32,7 @@ beforeEach(fn () => config()->set('aether-campus.legacy_handle_fallback', false)
  *
  * @command php artisan test --compact tests/Feature/Services/ComputedFields/Registration/FacilitiesReverseReferenceComputedsRegistrarTest.php
  */
-it('registers both reverse computeds exactly once on the points_of_interest collection', function (): void {
+it('registers each reverse computed exactly once on the points_of_interest collection', function (): void {
     $captured = [];
     $callCount = 0;
     Collection::shouldReceive('computed')->andReturnUsing(
@@ -55,11 +56,13 @@ it('wires each computed handle to its owning resolver method', function (): void
     // Distinct return instances catch a swapped binding (parking ↔ containment).
     $parking = EntryCollection::make();
     $contained = EntryCollection::make();
+    $coterminous = Mockery::mock(Entry::class);
 
     $values = Mockery::mock(FacilitiesReverseReferenceComputedValues::class);
     $entry = Mockery::mock(Entry::class);
     $values->shouldReceive('resolveAreasServedForParking')->with($entry)->andReturn($parking);
     $values->shouldReceive('resolveContainedLocations')->with($entry)->andReturn($contained);
+    $values->shouldReceive('resolveCoterminousLocation')->with($entry)->andReturn($coterminous);
 
     $captured = [];
     Collection::shouldReceive('computed')->andReturnUsing(
@@ -71,5 +74,6 @@ it('wires each computed handle to its owning resolver method', function (): void
     new FacilitiesReverseReferenceComputedsRegistrar($values)->register();
 
     expect(($captured['areas_served_for_parking'])($entry))->toBe($parking)
-        ->and(($captured['contained_locations'])($entry))->toBe($contained);
+        ->and(($captured['contained_locations'])($entry))->toBe($contained)
+        ->and(($captured['coterminous_location'])($entry))->toBe($coterminous);
 });
