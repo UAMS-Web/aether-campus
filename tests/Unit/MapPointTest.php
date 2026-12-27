@@ -49,3 +49,27 @@ it('reads a value that is neither text nor an array as no point', function (mixe
     'an empty array' => [[]],
     'an array with no longitude' => [['lat' => 34.7]],
 ]);
+
+it('reads a coordinate outside its range or not finite as no point (#177)', function (mixed $stored): void {
+    expect(MapPoint::fromStored($stored))->toBeNull();
+})->with([
+    'a latitude above 90' => [['lat' => 90.1, 'lng' => 0]],
+    'a latitude below -90' => [['lat' => -90.1, 'lng' => 0]],
+    'a longitude above 180' => [['lat' => 0, 'lng' => 180.1]],
+    'a longitude below -180' => [['lat' => 0, 'lng' => -180.1]],
+    'a longitude stored as the latitude' => [['lat' => -92.3, 'lng' => 134.7, 'zoom' => 17]],
+    'a latitude of 340' => [['lat' => '340', 'lng' => '10']],
+    'text with a latitude above 90' => ['91, 10'],
+    'text with a longitude above 180' => ['10, 181'],
+    'a latitude that is not a number' => [['lat' => NAN, 'lng' => 0]],
+    'an infinite longitude' => [['lat' => 0, 'lng' => INF]],
+]);
+
+it('keeps a coordinate on the edge of its range', function (array $stored, array $expected): void {
+    expect(MapPoint::fromStored($stored))->toBe($expected);
+})->with([
+    'the north pole' => [['lat' => 90, 'lng' => 0], ['lat' => 90.0, 'lng' => 0.0]],
+    'the south pole' => [['lat' => -90, 'lng' => 0], ['lat' => -90.0, 'lng' => 0.0]],
+    'the date line east' => [['lat' => 0, 'lng' => 180], ['lat' => 0.0, 'lng' => 180.0]],
+    'the date line west' => [['lat' => 0, 'lng' => -180], ['lat' => 0.0, 'lng' => -180.0]],
+]);

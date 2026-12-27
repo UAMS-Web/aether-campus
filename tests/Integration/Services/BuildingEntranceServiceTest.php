@@ -220,6 +220,7 @@ it('falls back to the building map point when no main entrance has a point', fun
     'no entrances' => [null],
     'no entrance flagged main' => [[['label' => 'A', 'map' => ['lat' => 7, 'lng' => 7]]]],
     'a main entrance with no point' => [[['label' => 'A', 'is_main' => true]]],
+    'a main entrance whose point is out of range (#177)' => [[['label' => 'A', 'is_main' => true, 'map' => ['lat' => 340, 'lng' => 10]]]],
 ]);
 
 it('has no main entrance coordinate when neither the entrances nor the building have a point', function (): void {

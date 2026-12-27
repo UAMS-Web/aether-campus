@@ -17,6 +17,8 @@ final class MapPoint
      *
      * Text is read as `lat, lng`: two comma-separated numbers, with whitespace allowed around
      * the comma and the numbers, as the `gps` fieldtype reads it. Any other text is no point.
+     * A latitude outside -90 to 90, a longitude outside -180 to 180 and a non-finite number
+     * are no point either (#177).
      *
      * @return array{lat: float, lng: float, zoom?: int|float}|null
      */
@@ -38,6 +40,17 @@ final class MapPoint
 
         // Keep the two coordinates as floats
         $point = ['lat' => (float) $value['lat'], 'lng' => (float) $value['lng']];
+
+        // A place on Earth has a latitude from -90 to 90 and a longitude from -180 to 180, and
+        // both are finite numbers
+        if (
+            ! is_finite($point['lat'])
+            || ! is_finite($point['lng'])
+            || abs($point['lat']) > 90.0
+            || abs($point['lng']) > 180.0
+        ) {
+            return null;
+        }
 
         // Carry the zoom through when one is stored
         if (is_int($value['zoom'] ?? null) || is_float($value['zoom'] ?? null)) {

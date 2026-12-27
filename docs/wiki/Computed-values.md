@@ -39,7 +39,7 @@ An overridden instructions or directions value is returned even when no parking 
 | `resolved_coordinate` | `?array` | The `lat`, `lng` and, when stored, `zoom` of the place: its own `map` point, otherwise the `map` point of its building (the main entrance). |
 | `resolved_coordinate_source` | `?string` | `own`, `building` or `missing`. |
 
-Both are `null` on every entry that is not a `point_of_interest`. A point counts only when it has a numeric `lat` and `lng`, stored as the map field stores them or, since v0.8.0, as `lat, lng` text such as `34.7492, -92.3198`. The same rule holds for the points of entrances and pedestrian exits. A place with neither its own point nor a building with one resolves to no coordinate and the source `missing`, which the Control Panel shows in the read-only Computed tab so an editor can fix it.
+Both are `null` on every entry that is not a `point_of_interest`. A point counts only when it has a numeric `lat` from -90 to 90 and `lng` from -180 to 180 (the ranges are newer than v0.8.0, and a value outside them is no point), stored as the map field stores them or, since v0.8.0, as `lat, lng` text such as `34.7492, -92.3198`. The same rule holds for the points of entrances and pedestrian exits. A place with neither its own point nor a building with one resolves to no coordinate and the source `missing`, which the Control Panel shows in the read-only Computed tab so an editor can fix it.
 
 ## Entrances
 
