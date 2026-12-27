@@ -50,12 +50,26 @@ use Statamic\Stache\Query\EntryQueryBuilder;
  * pointing entry's field value normalized to a list of ids. That is correct for every
  * storage shape (scalar, single-element array, multi-element array, and — for the
  * nested mode — ids nested at any depth inside a group value) and independent of index
- * state. Each result set is {@see Blink}-memoized per (collections, field, id, mode,
- * published) for the request, so an entry that renders several reverse computeds
- * resolves each reverse once, not once per render.
+ * state. One index (referenced id to referencing entries) is {@see Blink}-memoized per
+ * (collections, field, mode, published) for the request, so the entries are read once
+ * however many targets are asked about (#176). Saving or deleting an entry drops the
+ * indexes, through {@see self::forget()}.
  */
 class ReverseEntryReferenceResolver
 {
+    /**
+     * The start of every Blink key this class writes, so all indexes can be dropped at once.
+     */
+    private const string INDEX_KEY_PREFIX = 'reverse_entry_index_';
+
+    /**
+     * Drop every index built in this request, so the next reverse reads the entries again.
+     */
+    public static function forget(): void
+    {
+        Blink::flushStartingWith(self::INDEX_KEY_PREFIX);
+    }
+
     /**
      * Every entry in $sourceCollections whose top-level `entries` field $field
      * references $targetId, restricted to published entries unless $publishedOnly
@@ -123,9 +137,8 @@ class ReverseEntryReferenceResolver
     }
 
     /**
-     * Shared engine: guard the target id, load the candidate collections' entries,
-     * and keep those whose ids (via $extractIds) include $targetId — memoized per
-     * distinct reverse for the request.
+     * Shared engine: guard the target id, then read it from the index of the
+     * candidate collections' entries, built once per distinct reverse for the request.
      *
      * @param  string|list<string>  $sourceCollections
      * @param  string  $keyDiscriminator  Stable cache-key fragment identifying the matcher (the field, namespaced by mode).
@@ -147,41 +160,42 @@ class ReverseEntryReferenceResolver
         // Normalize the collection argument to a list for the query and cache key.
         $collections = is_string($sourceCollections) ? [$sourceCollections] : $sourceCollections;
 
-        // Memoize the resolved set per distinct reverse for the request.
-        $cacheKey = sprintf(
-            'reverse_entry_reference_%s_%s_%s_%s',
+        // One index serves every target, so the key carries no target id.
+        $cacheKey = self::INDEX_KEY_PREFIX.sprintf(
+            '%s_%s_%s',
             implode('.', $collections),
             $keyDiscriminator,
-            $targetId,
             // Swapping the two labels keeps them distinct, so the key partitions the results the same way.
             // @pest-mutate-ignore: TernaryNegated
             $publishedOnly ? 'published' : 'all'
         );
 
-        /** @var EntryCollection<int, Entry> $result */
-        $result = Blink::once(
+        /** @var array<array-key, list<Entry>> $index */
+        $index = Blink::once(
             $cacheKey,
-            fn (): EntryCollection => $this->query($collections, $extractIds, $targetId, $publishedOnly)
+            fn (): array => $this->index($collections, $extractIds, $publishedOnly)
         );
 
-        return $result;
+        /** @var EntryCollection<int, Entry> $matches */
+        $matches = EntryCollection::make($index[$targetId] ?? []);
+
+        return $matches;
     }
 
     /**
-     * Load the candidate collections' entries and keep those whose extracted ids
-     * include $targetId, matching membership in PHP against the (possibly nested)
-     * field value.
+     * Load the candidate collections' entries once and list, under each id they
+     * reference, the entries that reference it, in query order. Membership is read
+     * in PHP from the (possibly nested) field value.
      *
      * @param  list<string>  $collections
      * @param  callable(Entry): list<string>  $extractIds
-     * @return EntryCollection<int, Entry>
+     * @return array<array-key, list<Entry>>
      */
-    private function query(
+    private function index(
         array $collections,
         callable $extractIds,
-        string $targetId,
         bool $publishedOnly
-    ): EntryCollection {
+    ): array {
         // Drop handles with no live collection before querying. `whereStatus()`
         // below asks Statamic to apply per-collection status logic, which
         // dereferences each queried collection (`$collection->handle()`) and
@@ -198,7 +212,7 @@ class ReverseEntryReferenceResolver
         ));
 
         if ($collections === []) {
-            return EntryCollection::make();
+            return [];
         }
 
         /** @var EntryQueryBuilder $query */
@@ -212,15 +226,16 @@ class ReverseEntryReferenceResolver
         /** @var EntryCollection<int, Entry> $candidates */
         $candidates = $query->get();
 
-        // The query returns only entries; the check narrows `mixed` for static analysis.
-        // @pest-mutate-ignore: InstanceOfToTrue
-        /** @var EntryCollection<int, Entry> $matches */
-        $matches = $candidates
-            ->filter(fn (mixed $entry): bool => $entry instanceof Entry
-                && in_array($targetId, $extractIds($entry), true))
-            ->values();
+        $index = [];
 
-        return $matches;
+        foreach ($candidates as $entry) {
+            // An entry that names one id twice is listed under it once.
+            foreach (array_unique($extractIds($entry)) as $id) {
+                $index[$id][] = $entry;
+            }
+        }
+
+        return $index;
     }
 
     /**
