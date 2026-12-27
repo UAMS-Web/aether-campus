@@ -46,6 +46,21 @@ it('uses the point of interest own map point', function (): void {
         ->and($service->resolveSource($place))->toBe('own');
 });
 
+it('reads an own map point and a building map point stored as `lat, lng` text', function (): void {
+    $service = new PointOfInterestCoordinateService(new BuildingEntranceService);
+    $own = poiEntry('point_of_interest', ['map' => '34.74828, -92.32145', 'building' => null]);
+
+    expect($service->resolveCoordinate($own))->toBe(['lat' => 34.74828, 'lng' => -92.32145])
+        ->and($service->resolveSource($own))->toBe('own');
+
+    $building = poiEntry('building', ['map' => '34.7, -92.3']);
+    EntryFacade::shouldReceive('find')->with('b1')->andReturn($building);
+    $place = poiEntry('point_of_interest', ['map' => null, 'building' => ['b1']]);
+
+    expect($service->resolveCoordinate($place))->toBe(['lat' => 34.7, 'lng' => -92.3])
+        ->and($service->resolveSource($place))->toBe('building');
+});
+
 it('falls back to the main entrance point of the building when it has no point of its own', function (mixed $stored): void {
     $building = poiEntry('building', ['map' => ['lat' => 34.7, 'lng' => -92.3, 'zoom' => 16.5]]);
     EntryFacade::shouldReceive('find')->with('b1')->andReturn($building);
