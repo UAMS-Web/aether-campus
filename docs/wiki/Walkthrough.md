@@ -20,7 +20,7 @@ In a template or a tinker session, read `resolved_street_address` on the wing. I
 {{ resolved_street_address }}
 ```
 
-**Note:** the walk starts at the entry itself and stops at the nearest entry that stores a non-blank value, so a wing with its own address would show that one instead.
+**Note:** the walk starts at the entry itself and stops at the nearest entry that provides a non-blank value. If the building sits inside a complex that has an address too, the wing still shows the building's address, because the building is nearer.
 
 ## 4. Change the building and read again
 

@@ -1,4 +1,4 @@
-The add-on serves five blueprints for the `points_of_interest` collection, as `collections.points_of_interest.<blueprint>`, with every handle unchanged so stored content keeps resolving. This page lists what each blueprint is for and the fields that decide how an address or parking value is inherited.
+The add-on serves six blueprints for the `points_of_interest` collection, as `collections.points_of_interest.<blueprint>`, with every handle unchanged so stored content keeps resolving. This page lists what each blueprint is for and the fields that decide how an address or parking value is inherited.
 
 ## The blueprints
 

@@ -6,6 +6,8 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 - [Contained locations is always empty](#contained-locations-is-always-empty)
 - [An entries picker in a blueprint lists nothing](#an-entries-picker-in-a-blueprint-lists-nothing)
 - [Fixed](#fixed)
+  - [A place whose map point is stored as text has no coordinate](#a-place-whose-map-point-is-stored-as-text-has-no-coordinate)
+  - [Saving a facility fails on the map field](#saving-a-facility-fails-on-the-map-field)
 
 ## The points_of_interest collection fails with "Undefined array key 0"
 
@@ -53,4 +55,20 @@ The `parking_facility` or `building` picker shows no entries, or a blueprint rep
 
 ## Fixed
 
-Problems fixed in a release stay here, with the release that fixed them, instead of being deleted. No problem has been fixed in a release yet.
+Problems fixed in a release stay here, with the release that fixed them, instead of being deleted.
+
+### A place whose map point is stored as text has no coordinate
+
+`resolved_coordinate` was `null`, and `resolved_coordinate_source` was `missing`, for a place whose `map` value was stored as `lat, lng` text. The points of buildings, entrances and pedestrian exits stored that way were left out too.
+
+**Fixed in v0.8.0:** both forms are read. Upgrade to v0.8.0 or later; no entry needs to be saved again.
+
+### Saving a facility fails on the map field
+
+Saving a facility failed on the `map` field with:
+
+```text
+The value must be a string, not an array
+```
+
+**Fixed in v0.3.0:** the blueprints no longer apply a rule written for the old text field. Upgrade to v0.3.0 or later.
