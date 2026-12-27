@@ -19,6 +19,7 @@
 - [Computed values](Computed-values.md)
 - [Blueprints](Blueprints.md)
 - [Interfaces](Interfaces.md)
+- [Configuration](Configuration.md)
 - [README](https://github.com/UAMS-Web/aether-campus#readme)
 
 **Project**
