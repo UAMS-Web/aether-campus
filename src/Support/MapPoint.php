@@ -41,11 +41,13 @@ final class MapPoint
         // Keep the two coordinates as floats
         $point = ['lat' => (float) $value['lat'], 'lng' => (float) $value['lng']];
 
-        // A place on Earth has a latitude from -90 to 90 and a longitude from -180 to 180; the
-        // comparison is false for NAN, so a non-finite value is rejected with the out-of-range ones
+        // A place on Earth has a latitude from -90 to 90 and a longitude from -180 to 180, and
+        // both are finite numbers
         if (
-            ! ($point['lat'] >= -90.0 && $point['lat'] <= 90.0)
-            || ! ($point['lng'] >= -180.0 && $point['lng'] <= 180.0)
+            ! is_finite($point['lat'])
+            || ! is_finite($point['lng'])
+            || abs($point['lat']) > 90.0
+            || abs($point['lng']) > 180.0
         ) {
             return null;
         }
