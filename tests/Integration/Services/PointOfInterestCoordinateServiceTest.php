@@ -74,6 +74,7 @@ it('falls back to the main entrance point of the building when it has no point o
     'an empty point' => [[]],
     'a point with no longitude' => [['lat' => 34.7]],
     'a point with a non-numeric latitude' => [['lat' => 'north', 'lng' => -92.3]],
+    'a point whose latitude is out of range (#177)' => [['lat' => 340, 'lng' => 10]],
 ]);
 
 it('accepts a building id stored as a string and leaves out a zoom that is not a number', function (): void {
