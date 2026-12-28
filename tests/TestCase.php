@@ -31,7 +31,7 @@ abstract class TestCase extends AddonTestCase
      * would register under this namespace, is registered here from its install path.
      */
     #[\Override]
-    protected function setUp(): void
+    protected  function setUp() : void
     {
         // Let Statamic's test case boot the application first
         parent::setUp();
