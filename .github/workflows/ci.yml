@@ -78,7 +78,6 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       # The guard-script tests in `scripts/`. They import nothing Composer installs.
-      php-checks: false
       vitest: true
       vitest-command: npm run test:scripts
       # The built files are committed, because a Composer install does not run npm. A fresh
