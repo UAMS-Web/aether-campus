@@ -338,6 +338,79 @@ it('resolves nothing from an address that is not a map', function (mixed $stored
         ->and($service->resolveState($building))->toBeNull();
 })->with(['text' => '4301 W. Markham St.', 'number' => 72205]);
 
+/*
+ * The inherited ZIP+4 (UAMS-Web/aether-campus#194). The last four digits belong to the street of the
+ * facility that stores them, so a parking area with a street of its own takes only the first five.
+ */
+
+it('cuts an inherited postal code by whether the parking area has its own street', function (array $parkingValues, string $stored, string $expected): void {
+    $facility = makeFacilityEntry('fac1', 'parking_facility', null, ['address' => ['street_address' => '4301 W. Markham St.', 'postal_code' => $stored]]);
+    $parking = makeFacilityEntry('pk1', 'parking_division', makePage('fac1'), $parkingValues);
+
+    EntryFacade::shouldReceive('findOrFail')->with('pk1')->andReturn($parking);
+    EntryFacade::shouldReceive('find')->with('fac1')->andReturn($facility);
+
+    expect((new FacilityInheritedAddressService)->resolvePostalCode($parking))->toBe($expected);
+})->with([
+    'own street' => [['streetaddress_query' => true, 'address' => ['street_address' => '4401 Shuffield Drive']], '72205-5304', '72205'],
+    'own street, padded stored value' => [['streetaddress_query' => true, 'address' => ['street_address' => '4401 Shuffield Drive']], ' 72205-5304 ', '72205'],
+    'own street, five digits' => [['streetaddress_query' => true, 'address' => ['street_address' => '4401 Shuffield Drive']], '72205', '72205'],
+    'own street, Canadian' => [['streetaddress_query' => true, 'address' => ['street_address' => '4401 Shuffield Drive']], 'K1A 0B1', 'K1A 0B1'],
+    'own street, longer number' => [['streetaddress_query' => true, 'address' => ['street_address' => '4401 Shuffield Drive']], '172205-5304', '172205-5304'],
+    'own street, longer suffix' => [['streetaddress_query' => true, 'address' => ['street_address' => '4401 Shuffield Drive']], '72205-53041', '72205-53041'],
+    'answer off' => [['streetaddress_query' => false, 'address' => ['street_address' => '4401 Shuffield Drive']], '72205-5304', '72205-5304'],
+    'answer on, blank street' => [['streetaddress_query' => true, 'address' => ['street_address' => '   ']], '72205-5304', '72205-5304'],
+]);
+
+it('cuts the postal code for an entry that takes its street from a parking area above it', function (): void {
+    $facility = makeFacilityEntry('fac1', 'parking_facility', null, ['address' => ['postal_code' => '72205-5304']]);
+    $parking = makeFacilityEntry('pk1', 'parking_division', makePage('fac1'), [
+        'streetaddress_query' => true,
+        'address' => ['street_address' => '4401 Shuffield Drive'],
+    ]);
+    $child = makeFacilityEntry('child', 'building_division', makePage('pk1'), ['address' => null]);
+
+    EntryFacade::shouldReceive('findOrFail')->with('child')->andReturn($child);
+    EntryFacade::shouldReceive('find')->with('pk1')->andReturn($parking);
+    EntryFacade::shouldReceive('find')->with('fac1')->andReturn($facility);
+
+    expect((new FacilityInheritedAddressService)->resolvePostalCode($child))->toBe('72205');
+});
+
+it('keeps the postal code when a nearer entry than the parking area supplies the street', function (): void {
+    $facility = makeFacilityEntry('fac1', 'parking_facility', null, ['address' => ['postal_code' => '72205-5304']]);
+    $parking = makeFacilityEntry('pk1', 'parking_division', makePage('fac1'), [
+        'streetaddress_query' => true,
+        'address' => ['street_address' => '4401 Shuffield Drive'],
+    ]);
+    $child = makeFacilityEntry('child', 'building_complex', makePage('pk1'), ['address' => ['street_address' => '100 Complex Ave.']]);
+
+    EntryFacade::shouldReceive('findOrFail')->with('child')->andReturn($child);
+    EntryFacade::shouldReceive('find')->with('pk1')->andReturn($parking);
+    EntryFacade::shouldReceive('find')->with('fac1')->andReturn($facility);
+
+    expect((new FacilityInheritedAddressService)->resolvePostalCode($child))->toBe('72205-5304');
+});
+
+it('keeps a postal code a parking area stores itself', function (): void {
+    $parking = makeFacilityEntry('pk1', 'parking_division', null, [
+        'streetaddress_query' => true,
+        'address' => ['street_address' => '4401 Shuffield Drive', 'postal_code' => '72205-5304'],
+    ]);
+
+    expect((new FacilityInheritedAddressService)->resolvePostalCode($parking))->toBe('72205-5304');
+});
+
+it('inherits a ZIP+4 unchanged for a building wing', function (): void {
+    $building = makeFacilityEntry('bldg1', 'building', null, ['address' => ['street_address' => '4301 W. Markham St.', 'postal_code' => '72205-5304']]);
+    $wing = makeFacilityEntry('wing1', 'building_division', makePage('bldg1'), ['address' => null]);
+
+    EntryFacade::shouldReceive('findOrFail')->with('wing1')->andReturn($wing);
+    EntryFacade::shouldReceive('find')->with('bldg1')->andReturn($building);
+
+    expect((new FacilityInheritedAddressService)->resolvePostalCode($wing))->toBe('72205-5304');
+});
+
 /**
  * Build a facility entry mock with an id, blueprint handle, structural parent
  * page, and stored field values keyed by handle.
