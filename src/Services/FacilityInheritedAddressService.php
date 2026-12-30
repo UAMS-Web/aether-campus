@@ -25,6 +25,10 @@ use UAMSWeb\Aether\Campus\Support\AncestorIds;
  * `building`, `building_complex` and `parking_facility` carry them in their `address`
  * value; `building_division` has no `address` field and `parking_division` shows only
  * the street line, so both always inherit the others (#1225).
+ *
+ * One inherited postal code is shortened: a parking division with its own street
+ * address takes only the first five digits of a ZIP+4, because the last four belong
+ * to the street of the facility that stores it (UAMS-Web/aether-campus#194).
  */
 final class FacilityInheritedAddressService implements ResolvesFacilityAddress
 {
@@ -74,6 +78,11 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
     private const string POSTAL_CODE_SUBFIELD = 'postal_code';
 
     /**
+     * A US ZIP+4, capturing the five-digit ZIP.
+     */
+    private const string ZIP_PLUS_FOUR_PATTERN = '/^\s*(\d{5})-\d{4}\s*$/';
+
+    /**
      * Resolve the effective street address: the entry's own when it provides one,
      * otherwise the nearest structural ancestor that provides one. Null when none.
      */
@@ -106,13 +115,41 @@ final class FacilityInheritedAddressService implements ResolvesFacilityAddress
     }
 
     /**
-     * Resolve the effective postal code, or null when none resolves (#2389).
+     * Resolve the effective postal code, or null when none resolves (#2389). A ZIP+4
+     * stored above the parking division that supplies the street address is cut to
+     * five digits (UAMS-Web/aether-campus#194).
      */
     public function resolvePostalCode(
         Entry $entry
     ): ?string {
-        // Walk for the postal code, ungated like the city
-        return $this->resolveInherited($entry, fn (Entry $candidate): ?string => $this->providedSubfield($candidate, self::POSTAL_CODE_SUBFIELD));
+        // Blueprint handle of the nearest entry passed on the way up that supplies the street
+        $streetBlueprint = null;
+
+        // Walk for the postal code, ungated like the city, noting where the street comes from
+        return $this->resolveInherited($entry, function (Entry $candidate) use (&$streetBlueprint): ?string {
+            // Read the candidate's own postal code
+            $postalCode = $this->providedSubfield($candidate, self::POSTAL_CODE_SUBFIELD);
+
+            // Keep walking, remembering the first entry that supplies a street
+            if ($postalCode === null) {
+                if (
+                    $streetBlueprint === null
+                    && $this->providedStreetAddress($candidate) !== null
+                ) {
+                    $streetBlueprint = $this->blueprintHandle($candidate);
+                }
+
+                return null;
+            }
+
+            // A parking division's own street does not share the last four digits
+            if ($streetBlueprint === self::TOGGLED_ADDRESS_BLUEPRINT) {
+                return preg_replace(self::ZIP_PLUS_FOUR_PATTERN, '$1', $postalCode);
+            }
+
+            // Every other postal code resolves as stored
+            return $postalCode;
+        });
     }
 
     /**
