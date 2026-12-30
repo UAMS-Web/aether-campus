@@ -491,22 +491,7 @@ tabs:
               localizable: false
           -
             handle: photo
-            field:
-              max_files: 1
-              container: images
-              type: assets
-              display: 'Photo of the Facility Exterior'
-              instructions: |-
-                Select an image that will help the patient find the appropriate facility from the road.
-
-                The photo orientation must be landscape (i.e., horizontal).
-
-                It is restricted to a 16:9 aspect ratio (or close to it) and has a minimum dimension of 1200x675.
-
-                The image will be automatically cropped to a 16:9 aspect ratio when used on the site; and a 1.91:1 aspect ratio when shared to Facebook and Twitter.
-              validate:
-                - 'dimensions:min_width=1200,min_height=675,ratio=16/9'
-              localizable: false
+            field: aether-campus::uamsweb_facility_media.photo
           -
             handle: globallocationnumber
             field: aether-campus::uamsweb_common_identifiers.globallocationnumber

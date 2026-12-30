@@ -163,6 +163,9 @@ tabs:
                 - orderedlist
                 - removeformat
               localizable: false
+          -
+            handle: photo
+            field: aether-campus::uamsweb_facility_media.photo
   sidebar:
     display: Sidebar
     sections:
