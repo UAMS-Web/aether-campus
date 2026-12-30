@@ -344,6 +344,7 @@ it('resolves nothing from an address that is not a map', function (mixed $stored
  */
 
 it('cuts an inherited postal code by whether the parking area has its own street', function (array $parkingValues, string $stored, string $expected): void {
+    /** @var array<string, mixed> $parkingValues */
     $facility = makeFacilityEntry('fac1', 'parking_facility', null, ['address' => ['street_address' => '4301 W. Markham St.', 'postal_code' => $stored]]);
     $parking = makeFacilityEntry('pk1', 'parking_division', makePage('fac1'), $parkingValues);
 
